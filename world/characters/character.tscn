@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://ce1ax75s3t88j"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xjm7e"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_h5v78"]
+
+[node name="Character" type="CharacterBody3D" unique_id=1657491547]
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1440389696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_xjm7e")
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=620108795]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+mesh = SubResource("CapsuleMesh_h5v78")
