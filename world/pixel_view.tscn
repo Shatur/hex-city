@@ -5,12 +5,7 @@
 
 [node name="PixelView" type="SubViewportContainer" unique_id=606460130]
 texture_filter = 1
-offset_left = -2.0
-offset_top = -2.0
-offset_right = 1282.0
-offset_bottom = 722.0
 stretch = true
-stretch_shrink = 2
 script = ExtResource("1_tcf2h")
 
 [node name="SubViewport" type="SubViewport" parent="." unique_id=94243283]
