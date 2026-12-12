@@ -11,12 +11,14 @@ config_version=5
 [application]
 
 config/name="Hex City"
+run/main_scene="uid://28q32mrev808"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
-run/main_scene="res://world/world.tscn"
 
 [display]
 
+window/size/viewport_width=1280
+window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
