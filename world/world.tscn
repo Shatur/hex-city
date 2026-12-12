@@ -39,9 +39,11 @@ size = Vector2i(642, 362)
 render_target_update_mode = 4
 
 [node name="Sun" type="DirectionalLight3D" parent="SubViewport" unique_id=1143930296]
-transform = Transform3D(0.81915206, 0.4698463, -0.32898995, 0, 0.57357645, 0.81915206, 0.57357645, -0.6710101, 0.46984634, 0, 0, 0)
+transform = Transform3D(0.5615813, 0.7396804, 0.3708088, -0.5963526, 0.05116971, 0.80108994, 0.57357645, -0.6710101, 0.46984637, 0, 0, 0)
 light_color = Color(1, 0.92941177, 0.83137256, 1)
 shadow_enabled = true
+shadow_blur = 0.0
+directional_shadow_mode = 0
 
 [node name="Environment" type="WorldEnvironment" parent="SubViewport" unique_id=1565400872]
 environment = SubResource("Environment_g312j")
