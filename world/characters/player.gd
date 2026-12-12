@@ -7,10 +7,13 @@ const JUMP_VELOCITY = 4.5
 @onready var camera: Camera3D = $Camera
 
 
-func _physics_process(delta: float) -> void:
+func _ready() -> void:
+	super._ready()
 	if Engine.is_editor_hint():
-		return
+		set_physics_process(false)
 
+
+func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
