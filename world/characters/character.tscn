@@ -1,15 +1,28 @@
 [gd_scene format=3 uid="uid://ce1ax75s3t88j"]
 
+[ext_resource type="Script" uid="uid://karsd43qh04q" path="res://world/characters/character.gd" id="1_84vdt"]
+[ext_resource type="PackedScene" uid="uid://d0m0ya7870ger" path="res://world/characters/male.glb" id="2_kcnxj"]
+[ext_resource type="Texture2D" uid="uid://8563b14lfmks" path="res://world/characters/skins/skater_masculine.png" id="3_bfck5"]
+[ext_resource type="AnimationLibrary" uid="uid://bhwbx5hgpo0u1" path="res://world/characters/animations/idle.glb" id="4_idle"]
+[ext_resource type="AnimationLibrary" uid="uid://nyx1wxad3jgf" path="res://world/characters/animations/jump.glb" id="5_jump"]
+[ext_resource type="AnimationLibrary" uid="uid://crja5uc04ii8m" path="res://world/characters/animations/run.glb" id="6_run"]
+[ext_resource type="Script" uid="uid://c4ihfip3i75q6" path="res://world/characters/character_animator.gd" id="7_3g4ih"]
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xjm7e"]
 
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_h5v78"]
-
 [node name="Character" type="CharacterBody3D" unique_id=1657491547]
+script = ExtResource("1_84vdt")
+model = ExtResource("2_kcnxj")
+skin = ExtResource("3_bfck5")
 
 [node name="Collision" type="CollisionShape3D" parent="." unique_id=1440389696]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 shape = SubResource("CapsuleShape3D_xjm7e")
 
-[node name="Mesh" type="MeshInstance3D" parent="." unique_id=620108795]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
-mesh = SubResource("CapsuleMesh_h5v78")
+[node name="Animator" type="AnimationPlayer" parent="." unique_id=510066815]
+deterministic = true
+libraries/idle = ExtResource("4_idle")
+libraries/jump = ExtResource("5_jump")
+libraries/run = ExtResource("6_run")
+playback_default_blend_time = 0.12
+script = ExtResource("7_3g4ih")

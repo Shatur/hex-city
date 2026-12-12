@@ -1,4 +1,5 @@
-extends CharacterBody3D
+@tool
+extends Character
 
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
@@ -7,6 +8,9 @@ const JUMP_VELOCITY = 4.5
 
 
 func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
@@ -18,6 +22,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = direction.z * SPEED
 
 	move_and_slide()
+	update_animation()
 
 
 func _movement_dir() -> Vector3:
