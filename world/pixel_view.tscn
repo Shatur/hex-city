@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://28q32mrev808"]
+
+[ext_resource type="Script" uid="uid://dplsyb4glax5i" path="res://world/pixel_view.gd" id="1_tcf2h"]
+[ext_resource type="PackedScene" uid="uid://0x4y82xwcff3" path="res://world/world.tscn" id="2_3fw8j"]
+
+[node name="PixelView" type="SubViewportContainer" unique_id=606460130]
+texture_filter = 1
+offset_left = -2.0
+offset_top = -2.0
+offset_right = 1282.0
+offset_bottom = 722.0
+stretch = true
+stretch_shrink = 2
+script = ExtResource("1_tcf2h")
+
+[node name="SubViewport" type="SubViewport" parent="." unique_id=94243283]
+handle_input_locally = false
+size = Vector2i(642, 362)
+render_target_update_mode = 4
+
+[node name="World" parent="SubViewport" unique_id=485910161 instance=ExtResource("2_3fw8j")]

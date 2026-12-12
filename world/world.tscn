@@ -1,7 +1,6 @@
-[gd_scene format=3 uid="uid://28q32mrev808"]
+[gd_scene format=3 uid="uid://0x4y82xwcff3"]
 
 [ext_resource type="PackedScene" uid="uid://16e25774f361" path="res://world/characters/player.tscn" id="1_6xmxd"]
-[ext_resource type="Script" uid="uid://dplsyb4glax5i" path="res://world/world.gd" id="1_tcf2h"]
 [ext_resource type="Shader" uid="uid://c34ip65rh8vpp" path="res://world/checker.gdshader" id="3_checkr"]
 
 [sub_resource type="Environment" id="Environment_g312j"]
@@ -23,90 +22,77 @@ albedo_color = Color(0.69, 0.68, 0.7, 1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_house"]
 albedo_color = Color(0.8, 0.79, 0.81, 1)
 
-[node name="World" type="SubViewportContainer" unique_id=606460130]
-texture_filter = 1
-offset_left = -2.0
-offset_top = -2.0
-offset_right = 1282.0
-offset_bottom = 722.0
-stretch = true
-stretch_shrink = 2
-script = ExtResource("1_tcf2h")
+[node name="World" type="Node3D" unique_id=485910161]
 
-[node name="SubViewport" type="SubViewport" parent="." unique_id=94243283]
-handle_input_locally = false
-size = Vector2i(642, 362)
-render_target_update_mode = 4
-
-[node name="Sun" type="DirectionalLight3D" parent="SubViewport" unique_id=1143930296]
-transform = Transform3D(0.5615813, 0.7396804, 0.3708088, -0.5963526, 0.05116971, 0.80108994, 0.57357645, -0.6710101, 0.46984637, 0, 0, 0)
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=844914789]
+transform = Transform3D(0.5615814, 0.7396805, 0.37080887, -0.59635264, 0.05116966, 0.80109006, 0.5735765, -0.6710101, 0.4698463, 0, 0, 0)
 light_color = Color(1, 0.92941177, 0.83137256, 1)
 shadow_enabled = true
 shadow_blur = 0.0
 directional_shadow_mode = 0
 
-[node name="Environment" type="WorldEnvironment" parent="SubViewport" unique_id=1565400872]
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=2017610966]
 environment = SubResource("Environment_g312j")
 
-[node name="Ground" type="CSGBox3D" parent="SubViewport" unique_id=1758240128]
+[node name="Ground" type="CSGBox3D" parent="." unique_id=77537664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 use_collision = true
 size = Vector3(80, 0.5, 80)
 material = SubResource("ShaderMaterial_road")
 
-[node name="SidewalkNW" type="CSGBox3D" parent="SubViewport" unique_id=33929877]
+[node name="SidewalkNW" type="CSGBox3D" parent="." unique_id=1683820433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.25, 0.05, -22.25)
 use_collision = true
 size = Vector3(35.5, 0.1, 35.5)
 material = SubResource("StandardMaterial3D_g312j")
 
-[node name="SidewalkNE" type="CSGBox3D" parent="SubViewport" unique_id=314960843]
+[node name="SidewalkNE" type="CSGBox3D" parent="." unique_id=1679392012]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.25, 0.05, -22.25)
 use_collision = true
 size = Vector3(35.5, 0.1, 35.5)
 material = SubResource("StandardMaterial3D_g312j")
 
-[node name="SidewalkSW" type="CSGBox3D" parent="SubViewport" unique_id=843744283]
+[node name="SidewalkSW" type="CSGBox3D" parent="." unique_id=1260021874]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.25, 0.05, 22.25)
 use_collision = true
 size = Vector3(35.5, 0.1, 35.5)
 material = SubResource("StandardMaterial3D_g312j")
 
-[node name="SidewalkSE" type="CSGBox3D" parent="SubViewport" unique_id=1852525726]
+[node name="SidewalkSE" type="CSGBox3D" parent="." unique_id=1839050202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.25, 0.05, 22.25)
 use_collision = true
 size = Vector3(35.5, 0.1, 35.5)
 material = SubResource("StandardMaterial3D_g312j")
 
-[node name="HouseNW" type="CSGBox3D" parent="SubViewport" unique_id=1267236010]
+[node name="HouseNW" type="CSGBox3D" parent="." unique_id=718463883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.6, -14.5)
 use_collision = true
 size = Vector3(12, 5, 12)
 material = SubResource("StandardMaterial3D_g312j")
 
-[node name="HouseNE" type="CSGBox3D" parent="SubViewport" unique_id=1538757928]
+[node name="HouseNE" type="CSGBox3D" parent="." unique_id=919230637]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.75, 3.25, -13.75)
 use_collision = true
 size = Vector3(10.5, 6.3, 10.5)
 material = SubResource("StandardMaterial3D_house")
 
-[node name="HouseSW" type="CSGBox3D" parent="SubViewport" unique_id=845611282]
+[node name="HouseSW" type="CSGBox3D" parent="." unique_id=2116240935]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.25, 2.025, 21.5)
 use_collision = true
 size = Vector3(12, 3.85, 12)
 material = SubResource("StandardMaterial3D_house")
 
-[node name="RoofInset" type="CSGBox3D" parent="SubViewport/HouseSW" unique_id=1877308484]
+[node name="RoofInset" type="CSGBox3D" parent="HouseSW" unique_id=1739581806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.925, 0)
 operation = 2
 size = Vector3(11.4, 1.7, 11.4)
 material = SubResource("StandardMaterial3D_house")
 
-[node name="HouseSE" type="CSGBox3D" parent="SubViewport" unique_id=1016675034]
+[node name="HouseSE" type="CSGBox3D" parent="." unique_id=1725207267]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.1, 1.475, 12.05)
 use_collision = true
 size = Vector3(4, 2.75, 3.5)
 material = SubResource("StandardMaterial3D_house")
 
-[node name="Player" parent="SubViewport" unique_id=1657491547 instance=ExtResource("1_6xmxd")]
+[node name="Player" parent="." unique_id=1657491547 instance=ExtResource("1_6xmxd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -2.45)
