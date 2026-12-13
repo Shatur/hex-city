@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bmmr3l1sihcqy"
+path="res://.godot/imported/pixel_edges.glsl-089d6f4e8d55d9bf4b5c535b942dbd29.res"
+
+[deps]
+
+source_file="res://world/pixel_edges.glsl"
+dest_files=["res://.godot/imported/pixel_edges.glsl-089d6f4e8d55d9bf4b5c535b942dbd29.res"]
+
+[params]
+
