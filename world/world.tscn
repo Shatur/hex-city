@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://0x4y82xwcff3"]
 
 [ext_resource type="PackedScene" uid="uid://16e25774f361" path="res://world/characters/player.tscn" id="1_6xmxd"]
-[ext_resource type="Shader" uid="uid://c34ip65rh8vpp" path="res://world/checker.gdshader" id="3_checkr"]
-[ext_resource type="Script" uid="uid://2nmnqwj7s5wl" path="res://world/pixel_edges.gd" id="4_edges"]
+[ext_resource type="Shader" uid="uid://c34ip65rh8vpp" path="res://rendering/materials/checker.gdshader" id="3_checkr"]
+[ext_resource type="Script" uid="uid://2nmnqwj7s5wl" path="res://rendering/pixel_edges.gd" id="4_edges"]
 
 [sub_resource type="Environment" id="Environment_g312j"]
 background_mode = 1

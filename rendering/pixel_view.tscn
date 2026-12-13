@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://28q32mrev808"]
 
-[ext_resource type="Script" uid="uid://dplsyb4glax5i" path="res://world/pixel_view.gd" id="1_tcf2h"]
+[ext_resource type="Script" uid="uid://dplsyb4glax5i" path="res://rendering/pixel_view.gd" id="1_tcf2h"]
 [ext_resource type="PackedScene" uid="uid://0x4y82xwcff3" path="res://world/world.tscn" id="2_3fw8j"]
 
 [node name="PixelView" type="SubViewportContainer" unique_id=606460130]
