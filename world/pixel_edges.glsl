@@ -74,6 +74,10 @@ void main() {
 	}
 
 	vec4 color = imageLoad(scene_color, pixel);
+	if (!any(silhouette)) {
+		// Limit highlights relative to the surface color so dark details don't turn white.
+		edge.rgb = min(edge.rgb, color.rgb * 2.0);
+	}
 	color.rgb = mix(color.rgb, edge.rgb, edge.a);
 	imageStore(scene_color, pixel, color);
 }
