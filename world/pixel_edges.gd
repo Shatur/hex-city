@@ -6,7 +6,7 @@ extends CompositorEffect
 @export_color_no_alpha var outline_color := Color("20172e")
 @export_range(0.0, 1.0) var outline_strength := 0.95
 ## Minimum separation between surfaces in world units.
-@export_range(0.01, 1.0, 0.01, "or_greater") var depth_threshold := 0.2
+@export_range(0.01, 1.0, 0.01, "or_greater") var depth_threshold := 0.12
 
 @export_group("Highlights")
 @export_color_no_alpha var highlight_color := Color("fffaf0")
