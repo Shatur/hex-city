@@ -1,4 +1,3 @@
-@tool
 extends SubViewportContainer
 
 ## Width of a 1×1 ground tile in render pixels
@@ -9,51 +8,35 @@ const WORLD_UNITS_PER_PIXEL := sqrt(2.0) / TILE_WIDTH
 
 var _center_offset: Vector2
 
+@onready var camera_rig: Node3D = $SubViewport/CameraRig
+@onready var _camera: PixelCamera = $SubViewport/CameraRig/Camera
 @onready var _window := get_window()
-@onready var _camera: Camera3D = $SubViewport.get_camera_3d()
-
-
-func _validate_property(property: Dictionary) -> void:
-	# These values calculated dynamically.
-	# Godot serializes 4 offset_* anchors instead of position and size.
-	match property.name:
-		"offset_left", "offset_top", "offset_right", "offset_bottom", "position", "size", "scale", "stretch_shrink":
-			property.usage &= ~PROPERTY_USAGE_STORAGE
-			property.usage |= PROPERTY_USAGE_READ_ONLY
 
 
 func _ready() -> void:
-	if Engine.is_editor_hint():
-		set_process(false)
-		ProjectSettings.settings_changed.connect(_update_layout)
-	else:
-		_window.size_changed.connect(_update_layout)
+	_window.size_changed.connect(_update_layout)
 	_update_layout()
 
 
 func _process(_delta: float) -> void:
-	# Snap the camera to whole render pixels to prevent shimmering.
-	var camera_position := _camera.global_position * _camera.global_basis.orthonormalized()
-	_camera.h_offset = snappedf(camera_position.x, WORLD_UNITS_PER_PIXEL) - camera_position.x
-	_camera.v_offset = snappedf(camera_position.y, WORLD_UNITS_PER_PIXEL) - camera_position.y
+	# The camera_rig position is controlled externally via RemoteTransform3D.
+	# Since the player moves in _physics_process() and Godot flushes these notifications
+	# before _process(), we can rely on the camera position being up to date.
+	var correction := _camera.snap_to_pixels(WORLD_UNITS_PER_PIXEL)
 
 	# Since this makes camera movement less smooth, compensate by shifting the viewport
 	# using the display pixels.
-	var correction := Vector2(_camera.h_offset, -_camera.v_offset) / WORLD_UNITS_PER_PIXEL
 	position = (_center_offset + correction * stretch_shrink).round() * scale
 
 
 func _update_layout() -> void:
-	var screen_size := _screen_size()
+	var screen_size := Vector2(_window.size)
 	if screen_size.y <= 0.0:
 		return
 
-	if Engine.is_editor_hint():
-		scale = Vector2.ONE
-	else:
-		# At runtime game automatically scales the canvas to fit the window.
-		# Cancel Godot's automatic canvas scaling so we can control pixel scaling ourselves.
-		scale = Vector2.ONE / _window.get_stretch_transform().get_scale()
+	# At runtime game automatically scales the canvas to fit the window.
+	# Cancel Godot's automatic canvas scaling so we can control pixel scaling ourselves.
+	scale = Vector2.ONE / _window.get_stretch_transform().get_scale()
 
 	# Pick the nearest integer scale.
 	const TARGET_RENDER_HEIGHT := 360.0 # 640x360 for 16:9
@@ -67,15 +50,4 @@ func _update_layout() -> void:
 
 	size = render_size * stretch_shrink
 	_center_offset = (screen_size - size) / 2
-	position = _center_offset.round() * scale # Update here since _process is disabled in the editor.
 	_camera.size = render_size.y * WORLD_UNITS_PER_PIXEL
-
-
-func _screen_size() -> Vector2:
-	if Engine.is_editor_hint():
-		return Vector2(
-			ProjectSettings.get_setting("display/window/size/viewport_width"),
-			ProjectSettings.get_setting("display/window/size/viewport_height"),
-		)
-
-	return Vector2(_window.size)

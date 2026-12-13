@@ -46,7 +46,7 @@ func _render_callback(_callback_type: int, render_data: RenderData) -> void:
 		return
 
 	if not _shader.is_valid():
-		const SHADER := preload("res://world/pixel_edges.glsl")
+		const SHADER := preload("res://rendering/pixel_edges.glsl")
 		_shader = _rd.shader_create_from_spirv(SHADER.get_spirv(), "PixelEdges")
 		_pipeline = _rd.compute_pipeline_create(_shader)
 

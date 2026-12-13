@@ -2,14 +2,10 @@
 
 [ext_resource type="PackedScene" uid="uid://ce1ax75s3t88j" path="res://world/characters/character.tscn" id="1_ip7rk"]
 [ext_resource type="Script" uid="uid://dl0wgkpo5mtrv" path="res://world/characters/player.gd" id="2_s10l7"]
-[ext_resource type="Script" uid="uid://4nd52p5p7b4k" path="res://world/characters/player_camera.gd" id="3_oy1nb"]
 
 [node name="Player" unique_id=1657491547 instance=ExtResource("1_ip7rk")]
 script = ExtResource("2_s10l7")
 
-[node name="Camera" type="Camera3D" parent="." index="1" unique_id=280404735]
-transform = Transform3D(0.70710677, 0.35355338, -0.6123724, 0, 0.8660254, 0.5, 0.70710677, -0.35355338, 0.6123724, -24.24034, 20.7, 24.749456)
-projection = 1
-current = true
-far = 100.0
-script = ExtResource("3_oy1nb")
+[node name="CameraRemote" type="RemoteTransform3D" parent="." index="2" unique_id=194303874]
+update_rotation = false
+update_scale = false

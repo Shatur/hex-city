@@ -4,13 +4,21 @@ extends Character
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
 
-@onready var camera: Camera3D = $Camera
+## Camera rig that follows the player.
+##
+## Both nodes must be ready before assignment.
+var camera_rig: Node3D:
+	set(value):
+		camera_rig = value
+		_camera_remote.remote_path = _camera_remote.get_path_to(value)
+		set_physics_process(true)
+
+@onready var _camera_remote: RemoteTransform3D = $CameraRemote
 
 
 func _ready() -> void:
 	super._ready()
-	if Engine.is_editor_hint():
-		set_physics_process(false)
+	set_physics_process(false)
 
 
 func _physics_process(delta: float) -> void:
@@ -30,6 +38,6 @@ func _physics_process(delta: float) -> void:
 
 func _movement_dir() -> Vector3:
 	var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	var direction := camera.global_basis * Vector3(input.x, 0, input.y)
+	var direction := camera_rig.global_basis * Vector3(input.x, 0, input.y)
 	direction.y = 0.0
 	return direction.normalized()
