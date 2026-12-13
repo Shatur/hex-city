@@ -2,6 +2,9 @@
 #version 450
 #extension GL_EXT_samplerless_texture_functions : require
 
+// Compares depth and surface normals across neighboring
+// pixels to darken silhouettes and brighten edges.
+
 layout(local_size_x = 8, local_size_y = 8) in;
 layout(set = 0, binding = 0, rgba16f) uniform image2D scene_color;
 layout(set = 0, binding = 1) uniform texture2D scene_depth;
@@ -78,6 +81,7 @@ void main() {
 		// Limit highlights relative to the surface color so dark details don't turn white.
 		edge.rgb = min(edge.rgb, color.rgb * 2.0);
 	}
+
 	color.rgb = mix(color.rgb, edge.rgb, edge.a);
 	imageStore(scene_color, pixel, color);
 }

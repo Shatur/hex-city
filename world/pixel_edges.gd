@@ -1,6 +1,7 @@
 @tool
 class_name PixelEdges
 extends CompositorEffect
+## Adds dark outlines and edge highlighting to meshes.
 
 @export_group("Outlines")
 @export_color_no_alpha var outline_color := Color("20172e")
