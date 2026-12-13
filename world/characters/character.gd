@@ -52,7 +52,7 @@ func _update_model() -> void:
 	_animator.current_animation = CharacterAnimator.IDLE
 
 
-func update_animation() -> void:
+func _update_animation() -> void:
 	if not _model_instance:
 		return
 

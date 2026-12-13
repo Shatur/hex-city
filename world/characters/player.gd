@@ -25,7 +25,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = direction.z * SPEED
 
 	move_and_slide()
-	update_animation()
+	_update_animation()
 
 
 func _movement_dir() -> Vector3:
