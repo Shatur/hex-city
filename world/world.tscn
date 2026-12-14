@@ -6,7 +6,7 @@
 [ext_resource type="Script" uid="uid://bdgdf2ldfpbnn" path="res://world/environment.gd" id="2_env"]
 [ext_resource type="Shader" uid="uid://c34ip65rh8vpp" path="res://rendering/materials/checker.gdshader" id="3_checkr"]
 [ext_resource type="Material" path="res://rendering/materials/standard.tres" id="3_h5o24"]
-[ext_resource type="Script" uid="uid://2nmnqwj7s5wl" path="res://rendering/pixel_edges.gd" id="4_edges"]
+[ext_resource type="Script" uid="uid://2nmnqwj7s5wl" path="res://rendering/stylized_edges.gd" id="4_edges"]
 
 [sub_resource type="Environment" id="Environment_g312j"]
 resource_local_to_scene = true

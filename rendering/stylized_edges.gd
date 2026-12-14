@@ -1,5 +1,5 @@
 @tool
-class_name PixelEdges
+class_name StylizedEdges
 extends CompositorEffect
 ## Adds dark outlines and edge highlighting to meshes.
 
@@ -46,8 +46,8 @@ func _render_callback(_callback_type: int, render_data: RenderData) -> void:
 		return
 
 	if not _shader.is_valid():
-		const SHADER := preload("res://rendering/pixel_edges.glsl")
-		_shader = _rd.shader_create_from_spirv(SHADER.get_spirv(), "PixelEdges")
+		const SHADER := preload("res://rendering/stylized_edges.glsl")
+		_shader = _rd.shader_create_from_spirv(SHADER.get_spirv(), "StylizedEdges")
 		_pipeline = _rd.compute_pipeline_create(_shader)
 
 	var size := buffers.get_internal_size()
