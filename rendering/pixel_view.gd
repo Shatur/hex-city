@@ -9,7 +9,7 @@ const WORLD_UNITS_PER_PIXEL := sqrt(2.0) / TILE_WIDTH
 var _center_offset: Vector2
 
 @onready var camera_rig: Node3D = $SubViewport/CameraRig
-@onready var _camera: PixelCamera = $SubViewport/CameraRig/Camera
+@onready var _camera: Camera3D = $SubViewport/CameraRig/Camera
 @onready var _window := get_window()
 
 
@@ -22,10 +22,13 @@ func _process(_delta: float) -> void:
 	# The camera_rig position is controlled externally via RemoteTransform3D.
 	# Since the player moves in _physics_process() and Godot flushes these notifications
 	# before _process(), we can rely on the camera position being up to date.
-	var correction := _camera.snap_to_pixels(WORLD_UNITS_PER_PIXEL)
+	var camera_position := _camera.global_position * _camera.global_basis.orthonormalized()
+	_camera.h_offset = snappedf(camera_position.x, WORLD_UNITS_PER_PIXEL) - camera_position.x
+	_camera.v_offset = snappedf(camera_position.y, WORLD_UNITS_PER_PIXEL) - camera_position.y
 
 	# Since this makes camera movement less smooth, compensate by shifting the viewport
 	# using the display pixels.
+	var correction := Vector2(_camera.h_offset, -_camera.v_offset) / WORLD_UNITS_PER_PIXEL
 	position = (_center_offset + correction * stretch_shrink).round() * scale
 
 
