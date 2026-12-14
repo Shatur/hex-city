@@ -1,14 +1,18 @@
 [gd_scene format=3 uid="uid://0x4y82xwcff3"]
 
 [ext_resource type="PackedScene" uid="uid://16e25774f361" path="res://world/characters/player.tscn" id="1_6xmxd"]
+[ext_resource type="Script" uid="uid://udcvi4dtxmwy" path="res://world/clock.gd" id="1_clock"]
+[ext_resource type="Script" uid="uid://c20vqqsknl3sk" path="res://world/sun.gd" id="1_mmdvd"]
+[ext_resource type="Script" uid="uid://bdgdf2ldfpbnn" path="res://world/environment.gd" id="2_env"]
 [ext_resource type="Shader" uid="uid://c34ip65rh8vpp" path="res://rendering/materials/checker.gdshader" id="3_checkr"]
 [ext_resource type="Script" uid="uid://2nmnqwj7s5wl" path="res://rendering/pixel_edges.gd" id="4_edges"]
 
 [sub_resource type="Environment" id="Environment_g312j"]
+resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.12156863, 0.16078432, 0.2, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.78039217, 0.85882354, 1, 1)
+script = ExtResource("2_env")
 
 [sub_resource type="CompositorEffect" id="CompositorEffect_edges"]
 resource_local_to_scene = false
@@ -35,12 +39,15 @@ albedo_color = Color(0.8, 0.79, 0.81, 1)
 
 [node name="World" type="Node3D" unique_id=485910161]
 
+[node name="Clock" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("1_clock")
+
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=844914789]
-transform = Transform3D(0.5615814, 0.7396805, 0.37080887, -0.59635264, 0.05116966, 0.80109006, 0.5735765, -0.6710101, 0.4698463, 0, 0, 0)
-light_color = Color(1, 0.92941177, 0.83137256, 1)
 shadow_enabled = true
 shadow_blur = 0.0
 directional_shadow_mode = 0
+script = ExtResource("1_mmdvd")
 
 [node name="Environment" type="WorldEnvironment" parent="." unique_id=2017610966]
 environment = SubResource("Environment_g312j")
