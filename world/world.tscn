@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://c20vqqsknl3sk" path="res://world/sun.gd" id="1_mmdvd"]
 [ext_resource type="Script" uid="uid://bdgdf2ldfpbnn" path="res://world/environment.gd" id="2_env"]
 [ext_resource type="Shader" uid="uid://c34ip65rh8vpp" path="res://rendering/materials/checker.gdshader" id="3_checkr"]
+[ext_resource type="Material" path="res://rendering/materials/standard.tres" id="3_h5o24"]
 [ext_resource type="Script" uid="uid://2nmnqwj7s5wl" path="res://rendering/pixel_edges.gd" id="4_edges"]
 
 [sub_resource type="Environment" id="Environment_g312j"]
@@ -31,12 +32,6 @@ shader_parameter/square_size = 1.0
 shader_parameter/light_color = Color(0.6, 0.593, 0.599, 1)
 shader_parameter/dark_color = Color(0.538, 0.536, 0.545, 1)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_g312j"]
-albedo_color = Color(0.69, 0.68, 0.7, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_house"]
-albedo_color = Color(0.8, 0.79, 0.81, 1)
-
 [node name="World" type="Node3D" unique_id=485910161]
 
 [node name="Clock" type="Node" parent="."]
@@ -61,57 +56,65 @@ material = SubResource("ShaderMaterial_road")
 
 [node name="SidewalkNW" type="CSGBox3D" parent="." unique_id=1683820433]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.25, 0.05, -22.25)
+instance_shader_parameters/tint = Color(0.69, 0.68, 0.7, 1)
 use_collision = true
 size = Vector3(35.5, 0.1, 35.5)
-material = SubResource("StandardMaterial3D_g312j")
+material = ExtResource("3_h5o24")
 
 [node name="SidewalkNE" type="CSGBox3D" parent="." unique_id=1679392012]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.25, 0.05, -22.25)
+instance_shader_parameters/tint = Color(0.69, 0.68, 0.7, 1)
 use_collision = true
 size = Vector3(35.5, 0.1, 35.5)
-material = SubResource("StandardMaterial3D_g312j")
+material = ExtResource("3_h5o24")
 
 [node name="SidewalkSW" type="CSGBox3D" parent="." unique_id=1260021874]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.25, 0.05, 22.25)
+instance_shader_parameters/tint = Color(0.69, 0.68, 0.7, 1)
 use_collision = true
 size = Vector3(35.5, 0.1, 35.5)
-material = SubResource("StandardMaterial3D_g312j")
+material = ExtResource("3_h5o24")
 
 [node name="SidewalkSE" type="CSGBox3D" parent="." unique_id=1839050202]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.25, 0.05, 22.25)
+instance_shader_parameters/tint = Color(0.69, 0.68, 0.7, 1)
 use_collision = true
 size = Vector3(35.5, 0.1, 35.5)
-material = SubResource("StandardMaterial3D_g312j")
+material = ExtResource("3_h5o24")
 
 [node name="HouseNW" type="CSGBox3D" parent="." unique_id=718463883]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 2.6, -14.5)
+instance_shader_parameters/tint = Color(0.69, 0.68, 0.7, 1)
 use_collision = true
 size = Vector3(12, 5, 12)
-material = SubResource("StandardMaterial3D_g312j")
+material = ExtResource("3_h5o24")
 
 [node name="HouseNE" type="CSGBox3D" parent="." unique_id=919230637]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.75, 3.25, -13.75)
+instance_shader_parameters/tint = Color(0.8, 0.79, 0.81, 1)
 use_collision = true
 size = Vector3(10.5, 6.3, 10.5)
-material = SubResource("StandardMaterial3D_house")
+material = ExtResource("3_h5o24")
 
 [node name="HouseSW" type="CSGBox3D" parent="." unique_id=2116240935]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.25, 2.025, 21.5)
+instance_shader_parameters/tint = Color(0.8, 0.79, 0.81, 1)
 use_collision = true
 size = Vector3(12, 3.85, 12)
-material = SubResource("StandardMaterial3D_house")
+material = ExtResource("3_h5o24")
 
 [node name="RoofInset" type="CSGBox3D" parent="HouseSW" unique_id=1739581806]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.925, 0)
 operation = 2
 size = Vector3(11.4, 1.7, 11.4)
-material = SubResource("StandardMaterial3D_house")
+material = ExtResource("3_h5o24")
 
 [node name="HouseSE" type="CSGBox3D" parent="." unique_id=1725207267]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.1, 1.475, 12.05)
+instance_shader_parameters/tint = Color(0.8, 0.79, 0.81, 1)
 use_collision = true
 size = Vector3(4, 2.75, 3.5)
-material = SubResource("StandardMaterial3D_house")
+material = ExtResource("3_h5o24")
 
 [node name="Player" parent="." unique_id=1657491547 instance=ExtResource("1_6xmxd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -2.45)

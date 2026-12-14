@@ -1,5 +1,7 @@
 shader_type spatial;
-render_mode world_vertex_coords;
+render_mode world_vertex_coords, specular_disabled;
+
+#include "lighting.gdshaderinc"
 
 uniform float square_size : hint_range(0.1, 10.0, 0.1) = 1.0;
 uniform vec3 light_color : source_color = vec3(0.600, 0.593, 0.599);
