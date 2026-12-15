@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bmmr3l1sihcqy"
+path="res://.godot/imported/stylized_edges.glsl-0fc30d59bd6bb99a66b5c4382e94c38b.res"
+
+[deps]
+
+source_file="res://world/stylized_edges/stylized_edges.glsl"
+dest_files=["res://.godot/imported/stylized_edges.glsl-0fc30d59bd6bb99a66b5c4382e94c38b.res"]
+
+[params]
+
