@@ -1,66 +1,45 @@
 @tool
 extends DirectionalLight3D
 
-@export_group("Orbit")
-## Measured from world +Z toward +X.
+## Horizontal direction toward the sun at noon.
 ##
+## Measured from world +Z toward +X.
 ## Exclude +-90 because sunrise would be parallel to the shadow map's up vector.
 @export_range(-89.0, 89.0, 0.01, "radians_as_degrees") var noon_azimuth := deg_to_rad(38.280965):
 	set(value):
 		noon_azimuth = value
 		_update_orbit()
 
+## Height of the sun above the horizon at noon.
+##
+## At 0 the sun is on the horizon, at 90 it's directly overhead.
 @export_range(20.0, 90.0, 0.01, "radians_as_degrees") var noon_elevation := deg_to_rad(53.234322):
 	set(value):
 		noon_elevation = value
 		_update_orbit()
 
-
-@export_group("Direct Light")
-@export_color_no_alpha var daylight_color := Color("ffedd4"):
+## Position on the orbit.
+##
+## Sunrise at 0, noon at 90, sunset at 180.
+@export_range(-90.0, 270.0, 0.01, "radians_as_degrees") var orbit_angle := deg_to_rad(90.0):
 	set(value):
-		daylight_color = value
-		_update_lighting()
-
-@export_color_no_alpha var horizon_color := Color("ff9254"):
-	set(value):
-		horizon_color = value
-		_update_lighting()
-
-@export_color_no_alpha var moonlight_color := Color("92baff"):
-	set(value):
-		moonlight_color = value
-		_update_lighting()
-
-@export_range(0.0, 16.0, 0.01, "or_greater") var daylight_energy := 1.0:
-	set(value):
-		daylight_energy = value
-		_update_lighting()
-
-## Peak moonlight as a fraction of daylight energy.
-@export_range(0.0, 1.0, 0.01) var moonlight_ratio := 0.18:
-	set(value):
-		moonlight_ratio = value
-		_update_lighting()
+		orbit_angle = value
+		_update_direction()
 
 var _noon_direction: Vector3
 var _sunrise_direction: Vector3
 var _last_light_angle := NAN
 
-@onready var _clock: WorldClock = %Clock
-@onready var _environment: DayNightEnvironment = get_world_3d().environment
-
 
 func _validate_property(property: Dictionary) -> void:
-	# Computed dynamically.
+	# The transform is computed from the orbit.
 	match property.name:
-		"light_color", "light_energy", "position", "transform", "rotation", "quaternion", "basis", "scale":
+		"position", "transform", "rotation", "quaternion", "basis", "scale":
 			property.usage &= ~PROPERTY_USAGE_STORAGE
 			property.usage |= PROPERTY_USAGE_READ_ONLY
 
 
 func _ready() -> void:
-	_clock.time_changed.connect(_update_lighting)
 	_update_orbit()
 
 
@@ -69,32 +48,19 @@ func _update_orbit() -> void:
 	_noon_direction = orbit.z
 	_sunrise_direction = orbit.x
 	_last_light_angle = NAN
-	_update_lighting()
+	_update_direction()
 
 
-func _update_lighting() -> void:
+func _update_direction() -> void:
 	if not is_node_ready():
 		return
 
-	var angle := (_clock.hour - 6.0) * TAU / 24.0
-	# Use the continuous sun height for color and brightness.
-	var height := _noon_direction.y * sin(angle)
-	var daylight := smoothstep(0.0, 0.55, height)
-	var twilight := smoothstep(-0.25, 0.0, height)
-	if _environment:
-		_environment.set_sunlight(daylight, twilight)
-
-	# Reuse the sun for moonlight. Both fade to zero at the horizon.
-	var night := height < 0.0
-	light_color = moonlight_color if night else horizon_color.lerp(daylight_color, daylight)
-	var energy := daylight_energy * moonlight_ratio if night else daylight_energy
-	light_energy = energy * smoothstep(0.0, 0.45, absf(height))
-
-	# Step the light direction every 2 game minutes to reduce shadow shimmer.
+	# Repeat the arc for moonlight and step the direction to reduce shadow shimmer.
 	const ROTATION_STEP := deg_to_rad(0.5)
-	var light_angle := snappedf(fposmod(angle, PI), ROTATION_STEP)
+	var light_angle := snappedf(fposmod(orbit_angle, PI), ROTATION_STEP)
 	if light_angle == _last_light_angle:
 		return
+
 	_last_light_angle = light_angle
 	var to_light := _sunrise_direction * cos(light_angle) + _noon_direction * sin(light_angle)
 

@@ -1,0 +1,113 @@
+[gd_resource type="AnimationLibrary" format=3 uid="uid://c0npk4xcxe0lg"]
+
+[sub_resource type="Animation" id="Animation_reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sun:orbit_angle")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.5707963267948966]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sun:light_color")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 0.92941177, 0.83137256, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sun:light_energy")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Environment:environment:ambient_light_color")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0.78039217, 0.85882354, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_cycle"]
+resource_name = "day_night"
+length = 24.0
+loop_mode = 1
+step = 0.016666668
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sun:orbit_angle")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 24),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [-1.5707963267948966, 4.71238898038469]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sun:light_color")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 5.983333, 6, 8.9, 15.1, 18, 18.016666, 24),
+"transitions": PackedFloat32Array(1, 1, -1.7, 1, -1.7, 1, 1, 1),
+"update": 0,
+"values": [Color(0.57254905, 0.7294118, 1, 1), Color(0.57254905, 0.7294118, 1, 1), Color(1, 0.57254905, 0.32941177, 1), Color(1, 0.92941177, 0.83137256, 1), Color(1, 0.92941177, 0.83137256, 1), Color(1, 0.57254905, 0.32941177, 1), Color(0.57254905, 0.7294118, 1, 1), Color(0.57254905, 0.7294118, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sun:light_energy")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 3.7166667, 5.983333, 6, 8.283334, 15.716666, 18, 18.016666, 20.283333, 24),
+"transitions": PackedFloat32Array(1, -1.7, 1, -1.7, 1, -1.7, 1, -1.7, 1, 1),
+"update": 0,
+"values": [0.18, 0.18, 0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.18, 0.18]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Environment:environment:ambient_light_color")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 4.7833333, 6, 8.9, 15.1, 18, 19.216667, 24),
+"transitions": PackedFloat32Array(1, -1.7, -1.7, 1, -1.7, -1.7, 1, 1),
+"update": 0,
+"values": [Color(0.3254902, 0.38431373, 0.5882353, 1), Color(0.3254902, 0.38431373, 0.5882353, 1), Color(0.6901961, 0.54901963, 0.6, 1), Color(0.78039217, 0.85882354, 1, 1), Color(0.78039217, 0.85882354, 1, 1), Color(0.6901961, 0.54901963, 0.6, 1), Color(0.3254902, 0.38431373, 0.5882353, 1), Color(0.3254902, 0.38431373, 0.5882353, 1)]
+}
+
+[resource]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"day_night": SubResource("Animation_cycle")
+}

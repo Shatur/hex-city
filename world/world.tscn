@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://16e25774f361" path="res://world/characters/player.tscn" id="1_6xmxd"]
 [ext_resource type="Script" uid="uid://udcvi4dtxmwy" path="res://world/clock.gd" id="1_clock"]
 [ext_resource type="Script" uid="uid://c20vqqsknl3sk" path="res://world/sun.gd" id="1_mmdvd"]
-[ext_resource type="Script" uid="uid://bdgdf2ldfpbnn" path="res://world/environment/environment.gd" id="2_env"]
+[ext_resource type="AnimationLibrary" path="res://world/day_night.tres" id="2_cycle"]
 [ext_resource type="Shader" uid="uid://c34ip65rh8vpp" path="res://world/materials/checker.gdshader" id="3_checkr"]
 [ext_resource type="Material" path="res://world/materials/standard.tres" id="3_h5o24"]
 [ext_resource type="Script" uid="uid://2nmnqwj7s5wl" path="res://world/environment/stylized_edges.gd" id="4_edges"]
@@ -13,7 +13,7 @@ resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.12156863, 0.16078432, 0.2, 1)
 ambient_light_source = 2
-script = ExtResource("2_env")
+ambient_light_color = Color(0.78039217, 0.85882354, 1, 1)
 
 [sub_resource type="CompositorEffect" id="CompositorEffect_edges"]
 resource_local_to_scene = false
@@ -34,11 +34,8 @@ shader_parameter/dark_color = Color(0.538, 0.536, 0.545, 1)
 
 [node name="World" type="Node3D" unique_id=485910161]
 
-[node name="Clock" type="Node" parent="."]
-unique_name_in_owner = true
-script = ExtResource("1_clock")
-
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=844914789]
+light_color = Color(1, 0.92941177, 0.83137256, 1)
 shadow_enabled = true
 shadow_blur = 0.0
 directional_shadow_mode = 0
@@ -47,6 +44,15 @@ script = ExtResource("1_mmdvd")
 [node name="Environment" type="WorldEnvironment" parent="." unique_id=2017610966]
 environment = SubResource("Environment_g312j")
 compositor = SubResource("Compositor_world")
+
+[node name="DayNight" type="AnimationPlayer" parent="." unique_id=645233861]
+callback_mode_process = 2
+libraries/ = ExtResource("2_cycle")
+autoplay = &"day_night"
+
+[node name="Clock" type="Node" parent="." unique_id=1009779490]
+unique_name_in_owner = true
+script = ExtResource("1_clock")
 
 [node name="Ground" type="CSGBox3D" parent="." unique_id=77537664]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
@@ -118,3 +124,5 @@ material = ExtResource("3_h5o24")
 
 [node name="Player" parent="." unique_id=1657491547 instance=ExtResource("1_6xmxd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 0, -2.45)
+
+[connection signal="time_changed" from="Clock" to="DayNight" method="seek" binds= [true]]
