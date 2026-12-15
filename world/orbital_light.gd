@@ -1,5 +1,8 @@
 @tool
 extends DirectionalLight3D
+## Directional light that follows a semicircular orbit.
+##
+## Repeats the orbit every 180 degrees to simulate sunlight and moonlight.
 
 ## Horizontal direction toward the sun at noon.
 ##
