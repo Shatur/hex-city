@@ -11,7 +11,6 @@ extends DirectionalLight3D
 @export_range(-89.0, 89.0, 0.01, "radians_as_degrees") var noon_azimuth := deg_to_rad(38.280965):
 	set(value):
 		noon_azimuth = value
-		_last_light_angle = NAN
 		_update_direction()
 
 ## Height of the sun above the horizon at noon.
@@ -20,7 +19,6 @@ extends DirectionalLight3D
 @export_range(20.0, 90.0, 0.01, "radians_as_degrees") var noon_elevation := deg_to_rad(53.234322):
 	set(value):
 		noon_elevation = value
-		_last_light_angle = NAN
 		_update_direction()
 
 ## Position on the orbit.
@@ -28,10 +26,10 @@ extends DirectionalLight3D
 ## Sunrise at 0, noon at 90, sunset at 180.
 @export_range(-90.0, 270.0, 0.01, "radians_as_degrees") var orbit_angle := deg_to_rad(90.0):
 	set(value):
+		var previous_angle := _get_light_angle()
 		orbit_angle = value
-		_update_direction()
-
-var _last_light_angle := NAN
+		if _get_light_angle() != previous_angle:
+			_update_direction()
 
 
 func _validate_property(property: Dictionary) -> void:
@@ -50,13 +48,7 @@ func _update_direction() -> void:
 	if not is_node_ready():
 		return
 
-	# Repeat the arc for moonlight and step the direction to reduce shadow shimmer.
-	const ROTATION_STEP := deg_to_rad(0.5)
-	var light_angle := snappedf(fposmod(orbit_angle, PI), ROTATION_STEP)
-	if light_angle == _last_light_angle:
-		return
-
-	_last_light_angle = light_angle
+	var light_angle := _get_light_angle()
 	var orbit := Basis.from_euler(Vector3(-noon_elevation, noon_azimuth, 0.0))
 	var to_light := orbit.x * cos(light_angle) + orbit.z * sin(light_angle)
 
@@ -66,3 +58,9 @@ func _update_direction() -> void:
 	# vertical in its pixel grid. This produces an even staircase pattern.
 	# This doesn't change the sunlight direction.
 	global_basis = Basis.looking_at(-to_light, Vector3.BACK)
+
+
+func _get_light_angle() -> float:
+	# Repeat the arc for moonlight and step the direction to reduce shadow shimmer.
+	const ROTATION_STEP := deg_to_rad(0.5)
+	return snappedf(fposmod(orbit_angle, PI), ROTATION_STEP)
