@@ -1,3 +1,5 @@
+@tool
+class_name PixelView
 extends SubViewportContainer
 
 ## Width of a 1×1 ground tile in render pixels
@@ -8,20 +10,29 @@ const WORLD_UNITS_PER_PIXEL := sqrt(2.0) / TILE_WIDTH
 
 var _center_offset: Vector2
 
+@onready var viewport: SubViewport = $SubViewport
 @onready var camera_rig: Node3D = $SubViewport/CameraRig
 @onready var _camera: Camera3D = $SubViewport/CameraRig/Camera
-@onready var _window := get_window()
 
 
 func _ready() -> void:
-	_window.size_changed.connect(_update_layout)
-	_update_layout()
+	if Engine.is_editor_hint():
+		# Driven by the dock.
+		set_process(false)
+		return
+
+	get_window().size_changed.connect(_fit_window)
+	_fit_window()
 
 
 func _process(_delta: float) -> void:
 	# The camera_rig position is controlled externally via RemoteTransform3D.
 	# Since the player moves in _physics_process() and Godot flushes these notifications
 	# before _process(), we can rely on the camera position being up to date.
+	snap_camera()
+
+
+func snap_camera() -> void:
 	var camera_position := _camera.global_position * _camera.global_basis.orthonormalized()
 	_camera.h_offset = snappedf(camera_position.x, WORLD_UNITS_PER_PIXEL) - camera_position.x
 	_camera.v_offset = snappedf(camera_position.y, WORLD_UNITS_PER_PIXEL) - camera_position.y
@@ -32,16 +43,19 @@ func _process(_delta: float) -> void:
 	position = (_center_offset + correction * stretch_shrink).round() * scale
 
 
-func _update_layout() -> void:
-	var screen_size := Vector2(_window.size)
+func _fit_window() -> void:
+	var window := get_window()
+	var screen_size := Vector2(window.size)
 	if screen_size.y <= 0.0:
 		return
 
 	# At runtime game automatically scales the canvas to fit the window.
 	# Cancel Godot's automatic canvas scaling so we can control pixel scaling ourselves.
-	scale = Vector2.ONE / _window.get_stretch_transform().get_scale()
+	scale = Vector2.ONE / window.get_stretch_transform().get_scale()
+	fit_view(screen_size)
 
-	# Pick the nearest integer scale.
+
+func fit_view(screen_size: Vector2) -> void:
 	const TARGET_RENDER_HEIGHT := 360.0 # 640x360 for 16:9
 	stretch_shrink = maxi(1, roundi(screen_size.y / TARGET_RENDER_HEIGHT))
 

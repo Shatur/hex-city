@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://de5h3d4ywk83u"]
 
-[ext_resource type="PackedScene" uid="uid://28q32mrev808" path="res://world/pixel_view.tscn" id="1_e2o6t"]
+[ext_resource type="PackedScene" uid="uid://28q32mrev808" path="res://addons/pixel_view/pixel_view.tscn" id="1_e2o6t"]
 [ext_resource type="Script" uid="uid://ciokboyq2h4lg" path="res://game.gd" id="1_feb5d"]
 [ext_resource type="PackedScene" uid="uid://0x4y82xwcff3" path="res://world/world.tscn" id="2_feb5d"]
 

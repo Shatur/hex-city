@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addons/pixel_view/dock.gd" id="1_dock"]
+[ext_resource type="PackedScene" uid="uid://28q32mrev808" path="res://addons/pixel_view/pixel_view.tscn" id="1_view"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_focus"]
+resource_local_to_scene = true
+
+[node name="PixelViewDock" type="EditorDock"]
+title = "Pixel View"
+layout_key = "PixelView"
+icon_name = &"Camera3D"
+default_slot = 5
+available_layouts = 7
+script = ExtResource("1_dock")
+focus_group = SubResource("ButtonGroup_focus")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Panel" type="PanelContainer" parent="Column"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_type_variation = &"PanelContainerButtonGroup"
+
+[node name="Toolbar" type="HBoxContainer" parent="Column/Panel"]
+layout_mode = 2
+
+[node name="FollowEditor" type="Button" parent="Column/Panel/Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Follow the editor center on the ground"
+accessibility_name = "Follow editor center"
+theme_type_variation = &"FlatButton"
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_focus")
+
+[node name="FollowSelection" type="Button" parent="Column/Panel/Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Follow the selected nodes"
+accessibility_name = "Follow selection"
+theme_type_variation = &"FlatButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_focus")
+
+[node name="Fixed" type="Button" parent="Column/Panel/Toolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Fixed position. Drag the preview to pan."
+accessibility_name = "Fixed position"
+theme_type_variation = &"FlatButton"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_focus")
+
+[node name="Frame" type="Control" parent="Column"]
+unique_name_in_owner = true
+clip_contents = true
+custom_minimum_size = Vector2(160, 100)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="PixelView" parent="Column/Frame" instance=ExtResource("1_view")]
+unique_name_in_owner = true
+layout_mode = 0
+mouse_filter = 2
+
+[connection signal="theme_changed" from="." to="." method="_update_icons"]
+[connection signal="gui_input" from="Column/Frame" to="." method="_pan_preview"]
+[connection signal="resized" from="Column/Frame" to="." method="_fit_preview"]

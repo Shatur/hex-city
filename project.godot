@@ -24,7 +24,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/log/plugin.cfg", "res://addons/test/plugin.cfg")
+enabled=PackedStringArray("res://addons/log/plugin.cfg", "res://addons/pixel_view/plugin.cfg", "res://addons/test/plugin.cfg")
 
 [gui]
 
