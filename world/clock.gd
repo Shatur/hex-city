@@ -1,3 +1,4 @@
+@tool
 class_name WorldClock
 extends Node
 
@@ -19,6 +20,7 @@ signal hour_changed(hour: int)
 
 
 func _ready() -> void:
+	set_process(not Engine.is_editor_hint())
 	time_changed.emit(hour)
 
 
