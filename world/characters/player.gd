@@ -10,7 +10,7 @@ const JUMP_VELOCITY = 4.5
 var camera_rig: Node3D:
 	set(value):
 		camera_rig = value
-		_camera_remote.remote_path = _camera_remote.get_path_to(value)
+		_camera_remote.remote_path = value.get_path()
 		set_physics_process(true)
 
 @onready var _camera_remote: RemoteTransform3D = $CameraRemote
