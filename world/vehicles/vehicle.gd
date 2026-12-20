@@ -1,0 +1,98 @@
+class_name Vehicle
+extends VehicleBody3D
+
+## Maximum forward speed.
+##
+## Engine force gradually decreases as this speed is approached.
+@export_range(1.0, 50.0, 0.5, "suffix:m/s") var top_speed := 30.0
+
+## Acceleration at full throttle, before engine force is reduced.
+@export_range(1.0, 20.0, 0.1, "suffix:m/s²") var acceleration := 12.5
+
+## Maximum reverse speed.
+##
+## Engine force gradually decreases as this speed is approached.
+@export_range(1.0, 20.0, 0.5, "suffix:m/s") var reverse_speed := 10.0
+
+## Braking deceleration while braking.
+@export_range(1.0, 30.0, 0.1, "suffix:m/s²") var braking_deceleration := 30.0
+
+## Maximum steering angle.
+@export_range(0.0, 1.2, 0.01, "radians_as_degrees") var max_steer_angle := 0.5
+
+## How quickly the steering moves toward the input target, per second.
+@export_range(0.0, 20.0, 0.1) var steer_speed := 4.0
+
+## Fraction of steering removed at top speed.
+@export_range(0.0, 1.0) var high_speed_steer_cut := 0.6
+
+## Rear wheel brake force applied while the handbrake is held.
+@export_range(0.0, 500.0, 1.0) var handbrake_force := 128.0
+
+@onready var driver_seat: Marker3D = $DriverSeat
+
+@onready var _rear_wheels: Array[VehicleWheel3D] = _find_rear_wheels()
+
+var _steer := 0.0
+
+
+func _ready() -> void:
+	set_physics_process(false)
+
+
+func _physics_process(delta: float) -> void:
+	var throttle := Input.get_axis("move_down", "move_up")
+	var turn := Input.get_axis("move_left", "move_right")
+	drive(throttle, turn, delta)
+
+	var handbrake := Input.is_action_pressed("handbrake")
+	for wheel in _rear_wheels:
+		wheel.brake = handbrake_force if handbrake else 0.0
+
+
+func _find_rear_wheels() -> Array[VehicleWheel3D]:
+	var wheels: Array[VehicleWheel3D] = []
+	for wheel: VehicleWheel3D in find_children("*", "VehicleWheel3D"):
+		if wheel.position.z < 0.0:
+			wheels.append(wheel)
+	return wheels
+
+
+func set_driven(enabled: bool) -> void:
+	set_physics_process(enabled)
+	if enabled:
+		return
+
+	engine_force = 0.0
+	brake = 0.0
+	steering = 0.0
+	_steer = 0.0
+	for wheel in _rear_wheels:
+		wheel.brake = 0.0
+
+
+func drive(throttle: float, turn: float, delta: float) -> void:
+	var speed := linear_velocity.dot(global_basis.z)
+	var abs_speed := absf(speed)
+	var speed_ratio := clampf(abs_speed / top_speed, 0.0, 1.0)
+
+	_steer = move_toward(_steer, turn, steer_speed * delta)
+	steering = -_steer * max_steer_angle * (1.0 - speed_ratio * high_speed_steer_cut)
+
+	# Brake before reversing, or passivly decelerate when there's no throttle.
+	const REVERSE_THRESHOLD := 0.6
+	const WHEEL_COUNT := 4
+	var stopping := speed * throttle < -REVERSE_THRESHOLD
+	if stopping or is_zero_approx(throttle):
+		const PASSIVE_DECELERATION := 3.2
+		var deceleration := braking_deceleration if stopping else PASSIVE_DECELERATION
+		engine_force = 0.0
+		brake = mass * minf(abs_speed, deceleration * delta) / WHEEL_COUNT
+		return
+
+	# Gradually reduce engine force toward the speed limit.
+	const POWER_FALLOFF := 0.65
+	var limit := top_speed if throttle > 0.0 else reverse_speed
+	var power := 1.0 - smoothstep(POWER_FALLOFF * limit, limit, abs_speed)
+	engine_force = throttle * mass * acceleration * power / WHEEL_COUNT
+	brake = 0.0

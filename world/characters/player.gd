@@ -21,6 +21,18 @@ func _ready() -> void:
 	set_physics_process(false)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if Engine.is_editor_hint():
+		return
+
+	if event.is_action_pressed("use_vehicle"):
+		if _vehicle:
+			_exit_vehicle()
+		else:
+			_enter_vehicle()
+		get_viewport().set_input_as_handled()
+
+
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta

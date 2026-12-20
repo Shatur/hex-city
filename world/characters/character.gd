@@ -16,11 +16,58 @@ extends CharacterBody3D
 var _model_instance: Node3D
 var _material := StandardMaterial3D.new()
 
+## The vehicle currently being driven, or null when on foot.
+var _vehicle: Vehicle
+
 @onready var _animator: CharacterAnimator = $Animator
+@onready var _collision: CollisionShape3D = $Collision
+@onready var _vehicle_query: VehicleQuery = $VehicleQuery
 
 
 func _ready() -> void:
 	_update_model()
+
+
+func _enter_vehicle() -> void:
+	var vehicle := _vehicle_query.find_nearest_vehicle()
+	if not vehicle:
+		return
+	assert(
+		vehicle.get_parent() == get_parent(),
+		"Exit returns the character to the vehicle's parent",
+	)
+
+	_vehicle = vehicle
+	reparent(vehicle)
+	transform = vehicle.driver_seat.transform
+
+	set_physics_process(false)
+	_collision.disabled = true
+	if _model_instance:
+		_model_instance.visible = false
+	vehicle.set_driven(true)
+
+
+func _exit_vehicle() -> void:
+	var vehicle := _vehicle
+	_vehicle = null
+	vehicle.set_driven(false)
+
+	reparent(vehicle.get_parent())
+	global_position = vehicle.to_global(Vector3(1.6, 0.0, 0.0))
+	global_position.y = 0.1
+	global_rotation = Vector3.ZERO
+
+	set_physics_process(true)
+	_collision.disabled = false
+	if _model_instance:
+		_model_instance.visible = true
+
+		# Face the vehicle's direction.
+		var heading := vehicle.global_basis.z
+		heading.y = 0.0
+		if not heading.is_zero_approx():
+			_model_instance.look_at(_model_instance.global_position + heading, Vector3.UP, true)
 
 
 func _update_model() -> void:

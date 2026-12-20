@@ -7,8 +7,12 @@
 [ext_resource type="AnimationLibrary" uid="uid://nyx1wxad3jgf" path="res://world/characters/animations/jump.glb" id="5_jump"]
 [ext_resource type="AnimationLibrary" uid="uid://crja5uc04ii8m" path="res://world/characters/animations/run.glb" id="6_run"]
 [ext_resource type="Script" uid="uid://c4ihfip3i75q6" path="res://world/characters/character_animator.gd" id="7_3g4ih"]
+[ext_resource type="Script" uid="uid://c4au7g2vxj6x1" path="res://world/vehicles/vehicle_query.gd" id="8_carq"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xjm7e"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_query"]
+radius = 2.5
 
 [node name="Character" type="CharacterBody3D" unique_id=1657491547]
 script = ExtResource("1_84vdt")
@@ -26,3 +30,8 @@ libraries/jump = ExtResource("5_jump")
 libraries/run = ExtResource("6_run")
 playback_default_blend_time = 0.12
 script = ExtResource("7_3g4ih")
+
+[node name="VehicleQuery" type="CollisionShape3D" parent="." unique_id=1562761504]
+shape = SubResource("SphereShape3D_query")
+disabled = true
+script = ExtResource("8_carq")
