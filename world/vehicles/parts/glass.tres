@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://gkk1emebg3ld" path="res://world/vehicles/parts/glass.gdshader" id="1_glass"]
+
+[resource]
+shader = ExtResource("1_glass")
