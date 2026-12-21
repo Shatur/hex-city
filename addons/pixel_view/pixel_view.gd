@@ -2,7 +2,10 @@
 class_name PixelView
 extends SubViewportContainer
 
-## Width of a 1×1 ground tile in render pixels
+## View axes in world space.
+const BASIS := Basis(Vector3.UP, deg_to_rad(-45.0)) * Basis(Vector3.RIGHT, deg_to_rad(-30.0))
+
+## Width of a 1×1 ground tile in render pixels.
 const TILE_WIDTH := 24.0
 
 # At 45 degree yaw, a unit square's diagonal becomes its width on screen.
@@ -16,6 +19,8 @@ var _center_offset: Vector2
 
 
 func _ready() -> void:
+	camera_rig.basis = BASIS
+
 	if Engine.is_editor_hint():
 		# Driven by the dock.
 		set_process(false)
@@ -33,13 +38,13 @@ func _process(_delta: float) -> void:
 
 
 func snap_camera() -> void:
-	var camera_position := _camera.global_position * _camera.global_basis.orthonormalized()
-	_camera.h_offset = snappedf(camera_position.x, WORLD_UNITS_PER_PIXEL) - camera_position.x
-	_camera.v_offset = snappedf(camera_position.y, WORLD_UNITS_PER_PIXEL) - camera_position.y
+	var offset := _camera_snap_offset(_camera.global_position)
+	_camera.h_offset = offset.x
+	_camera.v_offset = offset.y
 
 	# Since this makes camera movement less smooth, compensate by shifting the viewport
 	# using the display pixels.
-	var correction := Vector2(_camera.h_offset, -_camera.v_offset) / WORLD_UNITS_PER_PIXEL
+	var correction := Vector2(offset.x, -offset.y) / WORLD_UNITS_PER_PIXEL
 	position = (_center_offset + correction * stretch_shrink).round() * scale
 
 
@@ -68,3 +73,16 @@ func fit_view(screen_size: Vector2) -> void:
 	size = render_size * stretch_shrink
 	_center_offset = (screen_size - size) / 2
 	_camera.size = render_size.y * WORLD_UNITS_PER_PIXEL
+
+
+## Returns the offset to the nearest grid point in camera space.
+static func _camera_snap_offset(world_position: Vector3) -> Vector2:
+	var position := world_position * BASIS
+	var xy := Vector2(position.x, position.y)
+	return xy.snappedf(WORLD_UNITS_PER_PIXEL) - xy
+
+
+## Returns the offset to the nearest grid point in world space.
+static func world_snap_offset(world_position: Vector3) -> Vector3:
+	var offset := _camera_snap_offset(world_position)
+	return BASIS * Vector3(offset.x, offset.y, 0.0)
