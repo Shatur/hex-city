@@ -38,7 +38,9 @@ func _process(_delta: float) -> void:
 
 
 func snap_camera() -> void:
-	var offset := _camera_snap_offset(_camera.global_position)
+	var view_position := _camera.global_position * BASIS
+	var xy := Vector2(view_position.x, view_position.y)
+	var offset := xy.snappedf(WORLD_UNITS_PER_PIXEL) - xy
 	_camera.h_offset = offset.x
 	_camera.v_offset = offset.y
 
@@ -73,16 +75,3 @@ func fit_view(screen_size: Vector2) -> void:
 	size = render_size * stretch_shrink
 	_center_offset = (screen_size - size) / 2
 	_camera.size = render_size.y * WORLD_UNITS_PER_PIXEL
-
-
-## Returns the offset to the nearest grid point in camera space.
-static func _camera_snap_offset(world_position: Vector3) -> Vector2:
-	var position := world_position * BASIS
-	var xy := Vector2(position.x, position.y)
-	return xy.snappedf(WORLD_UNITS_PER_PIXEL) - xy
-
-
-## Returns the offset to the nearest grid point in world space.
-static func world_snap_offset(world_position: Vector3) -> Vector3:
-	var offset := _camera_snap_offset(world_position)
-	return BASIS * Vector3(offset.x, offset.y, 0.0)

@@ -42,7 +42,6 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_physics_process(false)
-	add_child(PixelSnap.new(), false, INTERNAL_MODE_BACK)
 
 
 func _physics_process(delta: float) -> void:
