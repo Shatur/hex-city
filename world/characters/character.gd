@@ -39,7 +39,7 @@ func _enter_vehicle() -> void:
 
 	_vehicle = vehicle
 	reparent(vehicle)
-	transform = vehicle.driver_seat.transform
+	global_transform = vehicle.get_driver_transform()
 
 	set_physics_process(false)
 	_collision.disabled = true

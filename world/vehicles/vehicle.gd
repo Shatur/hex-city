@@ -29,15 +29,20 @@ extends VehicleBody3D
 ## Rear wheel brake force applied while the handbrake is held.
 @export_range(0.0, 500.0, 1.0) var handbrake_force := 128.0
 
-@onready var driver_seat: Marker3D = $DriverSeat
+@export var driver_seat: Node3D
 
 @onready var _rear_wheels: Array[VehicleWheel3D] = _find_rear_wheels()
 
 var _steer := 0.0
 
 
+func _init() -> void:
+	set_collision_layer_value(2, true) # Vehicle
+
+
 func _ready() -> void:
 	set_physics_process(false)
+	add_child(PixelSnap.new(), false, INTERNAL_MODE_BACK)
 
 
 func _physics_process(delta: float) -> void:
@@ -56,6 +61,14 @@ func _find_rear_wheels() -> Array[VehicleWheel3D]:
 		if wheel.position.z < 0.0:
 			wheels.append(wheel)
 	return wheels
+
+
+func get_driver_transform() -> Transform3D:
+	if not driver_seat:
+		Log.warn("missing driver seat in '%s'", name)
+		return global_transform
+
+	return driver_seat.global_transform
 
 
 func set_driven(enabled: bool) -> void:
