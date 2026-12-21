@@ -8,3 +8,8 @@ func apply_paint(color: Color) -> void:
 	# Instance shader parameters bypass _validate_property().
 	# Set the tint directly on the rendering server to avoid serializing it.
 	RenderingServer.instance_geometry_set_shader_parameter(get_instance(), "tint", color)
+
+
+## Both vectors are vehicle-local. Velocity change is in m/s above the damage threshold.
+func apply_impact(_vehicle: Vehicle, _hit: Vector3, _velocity_change: Vector3) -> void:
+	pass

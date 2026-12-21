@@ -50,6 +50,8 @@ func _ready() -> void:
 	set_physics_process(false)
 	_apply_paint()
 	if not Engine.is_editor_hint():
+		if max_contacts_reported == 0:
+			max_contacts_reported = 12
 		_setup_wheels()
 
 
@@ -61,6 +63,43 @@ func _physics_process(delta: float) -> void:
 	var handbrake := Input.is_action_pressed("handbrake")
 	for wheel in _rear_wheels:
 		wheel.brake = handbrake_force if handbrake else 0.0
+
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if Engine.is_editor_hint() or not state.get_contact_count():
+		return
+
+	var local := state.transform.affine_inverse()
+	var impacts: Dictionary[RID, Impact]
+	for i in state.get_contact_count():
+		# Jolt reports world-space contacts. Ignore the ground and friction along walls.
+		var normal := state.get_contact_local_normal(i)
+		if absf(normal.y) > 0.65:
+			continue
+
+		var strength := state.get_contact_impulse(i).dot(normal) / mass
+		if strength <= 0.0:
+			continue
+
+		# A broad hit can spread its impulse across several contact points.
+		var collider := state.get_contact_collider(i)
+		var impact: Impact = impacts.get_or_add(collider, Impact.new())
+		impact.strength += strength
+		impact.weighted_position += (local * state.get_contact_local_position(i)) * strength
+		impact.velocity_change += local.basis * normal * strength
+
+	const MIN_IMPACT := 2.5 # m/s
+	for collider in impacts:
+		var impact := impacts[collider]
+		if impact.strength > MIN_IMPACT:
+			var hit := impact.weighted_position / impact.strength
+			var change := impact.velocity_change * (1.0 - MIN_IMPACT / impact.strength)
+			_apply_impact(hit, change)
+
+
+func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
+	for part: VehiclePart in find_children("", "VehiclePart", true, false):
+		part.apply_impact(self, hit, velocity_change)
 
 
 func _apply_paint() -> void:
@@ -128,3 +167,9 @@ func drive(throttle: float, turn: float, delta: float) -> void:
 	var power := 1.0 - smoothstep(POWER_FALLOFF * limit, limit, abs_speed)
 	engine_force = throttle * mass * acceleration * power / WHEEL_COUNT
 	brake = 0.0
+
+
+class Impact:
+	var strength: float
+	var weighted_position: Vector3
+	var velocity_change: Vector3
