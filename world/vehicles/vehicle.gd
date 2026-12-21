@@ -1,3 +1,4 @@
+@tool
 class_name Vehicle
 extends VehicleBody3D
 
@@ -31,6 +32,12 @@ extends VehicleBody3D
 
 @export var driver_seat: Node3D
 
+@export_color_no_alpha var paint := Color.WHITE:
+	set(value):
+		paint = value
+		if is_node_ready():
+			_apply_paint()
+
 var _rear_wheels: Array[VehicleWheel3D]
 var _steer := 0.0
 
@@ -41,7 +48,9 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_physics_process(false)
-	_setup_wheels()
+	_apply_paint()
+	if not Engine.is_editor_hint():
+		_setup_wheels()
 
 
 func _physics_process(delta: float) -> void:
@@ -52,6 +61,11 @@ func _physics_process(delta: float) -> void:
 	var handbrake := Input.is_action_pressed("handbrake")
 	for wheel in _rear_wheels:
 		wheel.brake = handbrake_force if handbrake else 0.0
+
+
+func _apply_paint() -> void:
+	for part: VehiclePart in find_children("", "VehiclePart", true, false):
+		part.apply_paint(paint)
 
 
 func _setup_wheels() -> void:
