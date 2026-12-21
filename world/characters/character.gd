@@ -88,7 +88,7 @@ func _update_model() -> void:
 		Log.warn("unable to instanticate %s", model)
 		return
 
-	var meshes := _model_instance.find_children("*", "MeshInstance3D")
+	var meshes := _model_instance.find_children("", "MeshInstance3D")
 	if not meshes.is_empty():
 		var mesh := meshes[0] as MeshInstance3D
 		mesh.material_override = _material
