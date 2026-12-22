@@ -124,8 +124,8 @@ static func _is_equal(left: Variant, right: Variant) -> bool:
 		if not left_is_array or not right_is_array or left.size() != right.size():
 			return false
 
-		for index: int in left.size():
-			if not _is_equal(left[index], right[index]):
+		for i in left.size():
+			if not _is_equal(left[i], right[i]):
 				return false
 
 		return true
@@ -140,8 +140,8 @@ static func _is_equal_approx(left: Variant, right: Variant, epsilon: float) -> b
 		if not left_is_array or not right_is_array or left.size() != right.size():
 			return false
 
-		for index: int in left.size():
-			if not _is_equal_approx(left[index], right[index], epsilon):
+		for i in left.size():
+			if not _is_equal_approx(left[i], right[i], epsilon):
 				return false
 
 		return true
