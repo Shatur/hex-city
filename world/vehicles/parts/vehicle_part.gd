@@ -13,3 +13,7 @@ func apply_paint(color: Color) -> void:
 ## Both vectors are vehicle-local. Velocity change is in m/s above the damage threshold.
 func apply_impact(_vehicle: Vehicle, _hit: Vector3, _velocity_change: Vector3) -> void:
 	pass
+
+
+func repair() -> void:
+	pass

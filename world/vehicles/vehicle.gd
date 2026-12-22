@@ -107,6 +107,11 @@ func _apply_paint() -> void:
 		part.apply_paint(paint)
 
 
+func repair() -> void:
+	for part: VehiclePart in find_children("", "VehiclePart", true, false):
+		part.repair()
+
+
 func _setup_wheels() -> void:
 	for wheel: VehicleWheel3D in find_children("", "VehicleWheel3D", false, false):
 		if wheel.position.z < 0.0:
