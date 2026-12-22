@@ -1,10 +1,11 @@
-instance uniform vec4 rest_origin_weight = vec4(0.0);
+instance uniform vec3 rest_origin;
 instance uniform vec3 hull_center;
 instance uniform vec3 hull_size;
 instance uniform vec2 front_arch; // Wheel center Z and tire radius, in meters.
 instance uniform vec2 rear_arch;
 
-// Vehicle-local XZ offsets, paired left to right or front to rear.
+// Vehicle-local XZ offsets, scaled by the part's deformation weight.
+// Paired left to right or front to rear.
 instance uniform vec4 front_corners;
 instance uniform vec4 rear_corners;
 instance uniform vec4 end_dents;
@@ -37,15 +38,15 @@ vec2 panel_shift(vec2 uv) {
 }
 
 vec3 deform_vertex(vec3 vertex) {
-	// Rigid parts and editor previews skip setup, so the weight is zero.
-	if (rest_origin_weight.w == 0.0)
+	// Rigid parts and editor previews skip setup, leaving hull_size zero.
+	if (hull_size.x == 0.0)
 		return vertex;
 
-	vec3 p = vertex + rest_origin_weight.xyz;
+	vec3 p = vertex + rest_origin;
 	vec3 relative = (p - hull_center) / hull_size;
 	vec2 uv = clamp(2.0 * relative.xz, -1.0, 1.0);
 	float height = relative.y + 0.5;
-	vec2 xz_shift = panel_shift(uv) * rest_origin_weight.w;
+	vec2 xz_shift = panel_shift(uv);
 
 	// Stiffen the cabin and keep the arch lips clear of the tires.
 	const float ROOF_STIFFNESS = 0.7;
