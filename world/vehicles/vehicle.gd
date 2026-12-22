@@ -43,6 +43,8 @@ extends VehicleBody3D
 
 @onready var hull: VehicleHull = find_children("", "VehicleHull", false, false).pop_front()
 
+var damage := VehicleDamage.new()
+
 var _rear_wheels: Array[VehicleWheel3D]
 var _steer := 0.0
 
@@ -73,6 +75,8 @@ func _ready() -> void:
 		child_order_changed.connect(update_configuration_warnings)
 		return
 
+	if hull:
+		damage.bounds = hull.get_bounds()
 	_setup_wheels()
 
 
@@ -88,8 +92,7 @@ func _physics_process(delta: float) -> void:
 
 func _setup_wheels() -> void:
 	for wheel: VehicleWheel3D in find_children("", "VehicleWheel3D", false, false):
-		if hull:
-			hull.register_wheel(wheel)
+		damage.register_wheel(wheel.position.z, wheel.wheel_radius)
 		if wheel.position.z < 0.0:
 			_rear_wheels.append(wheel)
 
@@ -135,8 +138,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 
 func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
-	if hull:
-		hull.apply_impact(hit, velocity_change)
+	damage.apply_impact(hit, velocity_change)
 
 	for part: VehiclePart in find_children("", "VehiclePart", true, false):
 		part.apply_impact(self, hit, velocity_change)
@@ -148,8 +150,7 @@ func _apply_paint() -> void:
 
 
 func repair() -> void:
-	if hull:
-		hull.repair()
+	damage.repair()
 
 	for part: VehiclePart in find_children("", "VehiclePart", true, false):
 		part.repair()
