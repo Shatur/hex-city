@@ -10,7 +10,10 @@ func apply_paint(color: Color) -> void:
 	RenderingServer.instance_geometry_set_shader_parameter(get_instance(), "tint", color)
 
 
-## Both vectors are vehicle-local. Velocity change is in m/s above the damage threshold.
+## Updates the deformation shader from the vehicle's accumulated dents.
+##
+## Both impact vectors are vehicle-local. The velocity change is in m/s
+## above the impact threshold.
 func apply_impact(_vehicle: Vehicle, _hit: Vector3, _velocity_change: Vector3) -> void:
 	pass
 
