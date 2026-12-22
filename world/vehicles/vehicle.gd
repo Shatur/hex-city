@@ -49,6 +49,7 @@ var _steer := 0.0
 
 func _init() -> void:
 	set_collision_layer_value(2, true) # Vehicle
+	max_contacts_reported = 12
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -72,8 +73,6 @@ func _ready() -> void:
 		child_order_changed.connect(update_configuration_warnings)
 		return
 
-	if max_contacts_reported == 0:
-		max_contacts_reported = 12
 	_setup_wheels()
 
 
