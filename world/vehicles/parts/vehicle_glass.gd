@@ -12,10 +12,6 @@ func _ready() -> void:
 	material_override = preload("res://world/vehicles/parts/glass.tres")
 
 
-func setup(_vehicle: Vehicle) -> void:
-	pass
-
-
 func apply_paint(_color: Color) -> void:
 	# Glass keeps its own color regardless of the vehicle's paint.
 	pass
@@ -24,6 +20,8 @@ func apply_paint(_color: Color) -> void:
 func apply_impact(vehicle: Vehicle, hit: Vector3, velocity_change: Vector3) -> void:
 	if _crack_damage == 1.0:
 		return
+
+	super(vehicle, hit, velocity_change)
 
 	var bounds := (vehicle.global_transform.affine_inverse() * global_transform) * get_aabb()
 	var center := bounds.get_center()
@@ -50,6 +48,7 @@ func apply_impact(vehicle: Vehicle, hit: Vector3, velocity_change: Vector3) -> v
 
 
 func repair() -> void:
+	super()
 	_crack_damage = 0.0
 	show()
 

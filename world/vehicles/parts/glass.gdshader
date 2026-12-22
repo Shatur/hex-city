@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode cull_disabled;
 
+#include "deformation.gdshaderinc"
+
 uniform vec4 glass_color : source_color = vec4(0.05, 0.065, 0.09, 0.61);
 
 instance uniform float crack_damage = 0.0;
@@ -22,7 +24,9 @@ vec2 project_pane(vec3 pos) {
 }
 
 void vertex() {
+	// Project before deformation so cracks stay attached to the pane.
 	pane_position = project_pane(VERTEX) - crack_origin;
+	VERTEX = deform_vertex(VERTEX);
 }
 
 vec2 zigzag(vec2 pos) {
@@ -86,6 +90,7 @@ void fragment() {
 	if (crack_damage > 0.0)
 		crack_strength = fractures(pane_position);
 
+	NORMAL = panel_normal(VERTEX, NORMAL);
 	ALBEDO = glass_color.rgb;
 	ALPHA = mix(glass_color.a, 0.95, crack_strength);
 	ROUGHNESS = 0.32;
