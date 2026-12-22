@@ -31,7 +31,9 @@ func apply_impact(vehicle: Vehicle, hit: Vector3, velocity_change: Vector3) -> v
 	var center := bounds.get_center()
 	var side := bounds.size.x < bounds.size.z
 	var axis := Vector3.AXIS_X if side else Vector3.AXIS_Z
-	var shock := -velocity_change[axis] * signf(center[axis])
+	var outward := Vector3.ZERO
+	outward[axis] = signf(center[axis])
+	var shock := -velocity_change.dot(outward)
 
 	# Front and rear impacts can occur farther from the glass than side impacts.
 	var falloff_distance := 1.05 if side else 2.5
@@ -45,10 +47,13 @@ func apply_impact(vehicle: Vehicle, hit: Vector3, velocity_change: Vector3) -> v
 		_start_cracks(to_local(vehicle.to_global(hit)))
 
 	_crack_damage += shock / (4.5 if side else 6.5)
+	if _crack_damage == 1.0:
+		_shatter(vehicle, bounds, outward * minf(shock * 0.18, 3.0))
 
 
 func repair() -> void:
 	_crack_damage = 0.0
+	show()
 
 
 func _start_cracks(local_hit: Vector3) -> void:
@@ -61,6 +66,23 @@ func _start_cracks(local_hit: Vector3) -> void:
 	set_instance_shader_parameter("pane_drop_axis", drop_axis)
 	set_instance_shader_parameter("pane_center", _project_pane(bounds.get_center(), drop_axis))
 	set_instance_shader_parameter("pane_size", _project_pane(bounds.size, drop_axis))
+
+
+func _shatter(vehicle: Vehicle, bounds: AABB, velocity: Vector3) -> void:
+	hide()
+
+	const SHATTER := preload("res://world/vehicles/parts/glass_shatter.tscn")
+	var shatter: GPUParticles3D = SHATTER.instantiate()
+	shatter.transform = vehicle.global_transform.translated_local(bounds.get_center())
+
+	var particles := shatter.process_material as ParticleProcessMaterial
+	particles.emission_box_extents = bounds.size * 0.5
+	var drift := vehicle.linear_velocity * 0.25 + Vector3.UP * 2.5
+	particles.direction = (velocity + vehicle.global_basis.inverse() * drift).normalized()
+
+	vehicle.add_child(shatter)
+	shatter.finished.connect(shatter.queue_free)
+	shatter.emitting = true
 
 
 static func _project_pane(v: Vector3, drop_axis: Vector3.Axis) -> Vector2:
