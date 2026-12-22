@@ -41,6 +41,8 @@ extends VehicleBody3D
 		if is_node_ready():
 			_apply_paint()
 
+@onready var hull: VehicleHull = find_children("", "VehicleHull", false, false).pop_front()
+
 var _rear_wheels: Array[VehicleWheel3D]
 var _steer := 0.0
 
@@ -54,16 +56,25 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if not driver_seat:
 		warnings.append("No driver seat is assigned, so the driver won't sit inside the vehicle.")
 
+	var count := find_children("", "VehicleHull", false, false).size()
+	if count == 0:
+		warnings.append("Add a VehicleHull as a direct child to enable vehicle deformation.")
+	elif count > 1:
+		warnings.append("Only the first VehicleHull child will be used for deformation.")
+
 	return warnings
 
 
 func _ready() -> void:
 	set_physics_process(false)
 	_apply_paint()
-	if not Engine.is_editor_hint():
-		if max_contacts_reported == 0:
-			max_contacts_reported = 12
-		_setup_wheels()
+	if Engine.is_editor_hint():
+		child_order_changed.connect(update_configuration_warnings)
+		return
+
+	if max_contacts_reported == 0:
+		max_contacts_reported = 12
+	_setup_wheels()
 
 
 func _physics_process(delta: float) -> void:
@@ -78,6 +89,8 @@ func _physics_process(delta: float) -> void:
 
 func _setup_wheels() -> void:
 	for wheel: VehicleWheel3D in find_children("", "VehicleWheel3D", false, false):
+		if hull:
+			hull.register_wheel(wheel)
 		if wheel.position.z < 0.0:
 			_rear_wheels.append(wheel)
 
@@ -123,6 +136,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 
 func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
+	if hull:
+		hull.apply_impact(hit, velocity_change)
+
 	for part: VehiclePart in find_children("", "VehiclePart", true, false):
 		part.apply_impact(self, hit, velocity_change)
 
@@ -133,6 +149,9 @@ func _apply_paint() -> void:
 
 
 func repair() -> void:
+	if hull:
+		hull.repair()
+
 	for part: VehiclePart in find_children("", "VehiclePart", true, false):
 		part.repair()
 
