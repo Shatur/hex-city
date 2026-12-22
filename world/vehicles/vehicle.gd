@@ -52,9 +52,8 @@ func _init() -> void:
 func _get_configuration_warnings() -> PackedStringArray:
 	var warnings: PackedStringArray
 	if not driver_seat:
-		warnings.append(
-			"No driver seat is assigned, so the driver can't be positioned inside the vehicle."
-		)
+		warnings.append("No driver seat is assigned, so the driver won't sit inside the vehicle.")
+
 	return warnings
 
 
@@ -136,14 +135,6 @@ func _apply_paint() -> void:
 func repair() -> void:
 	for part: VehiclePart in find_children("", "VehiclePart", true, false):
 		part.repair()
-
-
-func get_driver_transform() -> Transform3D:
-	if not driver_seat:
-		Log.warn("missing driver seat in '%s'", name)
-		return global_transform
-
-	return driver_seat.global_transform
 
 
 func set_driven(enabled: bool) -> void:
