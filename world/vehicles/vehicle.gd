@@ -30,7 +30,10 @@ extends VehicleBody3D
 ## Rear wheel brake force applied while the handbrake is held.
 @export_range(0.0, 500.0, 1.0) var handbrake_force := 128.0
 
-@export var driver_seat: Node3D
+@export var driver_seat: Node3D:
+	set(value):
+		driver_seat = value
+		update_configuration_warnings()
 
 @export_color_no_alpha var paint := Color.WHITE:
 	set(value):
@@ -44,6 +47,15 @@ var _steer := 0.0
 
 func _init() -> void:
 	set_collision_layer_value(2, true) # Vehicle
+
+
+func _get_configuration_warnings() -> PackedStringArray:
+	var warnings: PackedStringArray
+	if not driver_seat:
+		warnings.append(
+			"No driver seat is assigned, so the driver can't be positioned inside the vehicle."
+		)
+	return warnings
 
 
 func _ready() -> void:
