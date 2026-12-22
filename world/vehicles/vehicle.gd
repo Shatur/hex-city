@@ -65,6 +65,20 @@ func _physics_process(delta: float) -> void:
 		wheel.brake = handbrake_force if handbrake else 0.0
 
 
+func _setup_wheels() -> void:
+	for wheel: VehicleWheel3D in find_children("", "VehicleWheel3D", false, false):
+		if wheel.position.z < 0.0:
+			_rear_wheels.append(wheel)
+
+		# Godot uses the wheel's initial position as the suspension attachment point.
+		# During simulation, it moves and rotates the entire node, so the mesh needs
+		# to be centered at its parent's origin to avoid eccentric rotation.
+		# We keep the offset in Blender so the wheels stay in their resting position
+		# in model previews.
+		for mesh: MeshInstance3D in wheel.find_children("", "MeshInstance3D", false, false):
+			mesh.position = Vector3.ZERO
+
+
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if Engine.is_editor_hint() or not state.get_contact_count():
 		return
@@ -110,20 +124,6 @@ func _apply_paint() -> void:
 func repair() -> void:
 	for part: VehiclePart in find_children("", "VehiclePart", true, false):
 		part.repair()
-
-
-func _setup_wheels() -> void:
-	for wheel: VehicleWheel3D in find_children("", "VehicleWheel3D", false, false):
-		if wheel.position.z < 0.0:
-			_rear_wheels.append(wheel)
-
-		# Godot uses the wheel's initial position as the suspension attachment point.
-		# During simulation, it moves and rotates the entire node, so the mesh needs
-		# to be centered at its parent's origin to avoid eccentric rotation.
-		# We keep the offset in Blender so the wheels stay in their resting position
-		# in model previews.
-		for mesh: MeshInstance3D in wheel.find_children("", "MeshInstance3D", false, false):
-			mesh.position = Vector3.ZERO
 
 
 func get_driver_transform() -> Transform3D:
