@@ -42,6 +42,7 @@ extends VehicleBody3D
 			_apply_paint()
 
 @onready var _hull: VehicleHull = find_children("", "VehicleHull", false, false).pop_front()
+@onready var _parts: Array[VehiclePart] = _find_parts()
 
 var damage := VehicleDamage.new()
 
@@ -125,12 +126,18 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			_apply_impact(hit, change)
 
 
+func _find_parts() -> Array[VehiclePart]:
+	var parts: Array[VehiclePart]
+	parts.assign(find_children("", "VehiclePart", true, false))
+	return parts
+
+
 func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 	damage.apply_impact(hit, velocity_change)
 	if _hull:
 		_hull.deform(damage)
 
-	for part: VehiclePart in find_children("", "VehiclePart", true, false):
+	for part in _parts:
 		part.apply_impact(self, hit, velocity_change)
 
 
@@ -153,12 +160,12 @@ func _setup_wheels() -> void:
 
 func _setup_parts() -> void:
 	if damage.bounds.has_volume():
-		for part: VehiclePart in find_children("", "VehiclePart", true, false):
+		for part in _parts:
 			part.setup(self)
 
 
 func _apply_paint() -> void:
-	for part: VehiclePart in find_children("", "VehiclePart", true, false):
+	for part in _parts:
 		part.apply_paint(paint)
 
 
@@ -167,7 +174,7 @@ func repair() -> void:
 	if _hull:
 		_hull.repair()
 
-	for part: VehiclePart in find_children("", "VehiclePart", true, false):
+	for part in _parts:
 		part.repair()
 
 
