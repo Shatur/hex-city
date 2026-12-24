@@ -67,6 +67,52 @@ func repair() -> void:
 	dents.fill(Vector2.ZERO)
 
 
+## Returns the deformed position of a vehicle point.
+##
+## Should be in sync with [code]deform_vertex[/code] in the deformation shader.
+func deform_point(point: Vector3) -> Vector3:
+	var relative := (point - bounds.get_center()) / bounds.size
+	var height := relative.y + 0.5
+
+	var uv := Vector2(relative.x, relative.z) * 2.0
+	uv = uv.clampf(-1.0, 1.0)
+	var xz_shift := _panel_shift(uv)
+
+	# Reduce deformation toward the roof and around the tires.
+	const ROOF_STIFFNESS := 0.7
+	xz_shift *= 1.0 - ROOF_STIFFNESS * smoothstep(0.52, 0.97, height)
+	var arch := maxf(front_arch.mask(point.z), rear_arch.mask(point.z))
+	xz_shift *= 1.0 - smoothstep(0.33, 0.8, absf(uv.x)) * arch
+
+	# Inward compression buckles the upper panels behind the impact, leaving the floor flat.
+	const FOLD_POSITION := 0.75
+	const FOLD_WIDTH := 0.16
+	const FOLD_STRENGTH := 0.72
+	var compression := (-xz_shift * uv).max(Vector2.ZERO)
+	var fold := 1.0 - smoothstep(0.0, FOLD_WIDTH, absf(absf(uv.y) - FOLD_POSITION))
+	var lift := compression.dot(Vector2(0.12, 0.06 + FOLD_STRENGTH * fold))
+	lift *= smoothstep(0.09, 0.53, height)
+	return point + Vector3(xz_shift.x, lift, xz_shift.y)
+
+
+# Interpolate each quadrant between its end, corner, side and fixed center.
+func _panel_shift(uv: Vector2) -> Vector2:
+	var front := uv.y > 0.0
+	var right := uv.x > 0.0
+	var left_corner := dents[0 if front else 6]
+	var right_corner := dents[2 if front else 4]
+	var corner := right_corner if right else left_corner
+	var end := dents[1 if front else 5]
+	var side := dents[3 if right else 7]
+
+	const SIDE_REACH := 0.65
+	var abs_x := absf(uv.x)
+	var abs_y := absf(uv.y)
+	var side_weight := abs_x * (1.0 - smoothstep(0.0, SIDE_REACH, abs_y))
+	var end_shift := end.lerp(corner, abs_x)
+	return (side * side_weight).lerp(end_shift, abs_y * abs_y)
+
+
 func _limit_dent(anchor: Vector2, dent: Vector2) -> Vector2:
 	var is_corner := anchor.x != 0.0 and anchor.y != 0.0
 	if not is_corner:
@@ -85,3 +131,14 @@ class WheelArch:
 	var z: float
 	var radius: float
 	var clearance := MAX_DENT
+
+
+	## Returns how strongly the wheel arch suppresses deformation at this Z position.
+	func mask(point_z: float) -> float:
+		if radius == 0.0:
+			return 0.0
+
+		const TIRE_MARGIN := 0.04
+		const ARCH_REACH := 0.4
+		var tire_distance := absf(point_z - z) - radius
+		return 1.0 - smoothstep(TIRE_MARGIN, ARCH_REACH, tire_distance)

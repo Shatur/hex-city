@@ -76,7 +76,7 @@ func _ready() -> void:
 		return
 
 	if hull:
-		damage.bounds = hull.get_bounds()
+		damage.bounds = hull.get_rest_bounds()
 
 	_setup_wheels()
 	_setup_parts()
@@ -147,6 +147,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 	damage.apply_impact(hit, velocity_change)
+	if hull:
+		hull.deform(damage)
 
 	for part: VehiclePart in find_children("", "VehiclePart", true, false):
 		part.apply_impact(self, hit, velocity_change)
@@ -159,6 +161,8 @@ func _apply_paint() -> void:
 
 func repair() -> void:
 	damage.repair()
+	if hull:
+		hull.repair()
 
 	for part: VehiclePart in find_children("", "VehiclePart", true, false):
 		part.repair()
