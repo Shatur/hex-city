@@ -142,7 +142,7 @@ func _setup_wheels() -> void:
 		# Godot uses the wheel's initial position as the suspension attachment point.
 		# During simulation, it moves and rotates the entire node, so the mesh needs
 		# to be centered at its parent's origin to avoid eccentric rotation.
-		# We keep the offset in Blender so the wheels stay in their resting position
+		# We keep the offset in models so the wheels stay in their proper positions
 		# in model previews.
 		for mesh: MeshInstance3D in wheel.find_children("", "MeshInstance3D", false, false):
 			mesh.position = Vector3.ZERO
