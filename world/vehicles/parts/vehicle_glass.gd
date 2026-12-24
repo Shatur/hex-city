@@ -2,10 +2,7 @@
 class_name VehicleGlass
 extends VehiclePart
 
-var _crack_damage: float:
-	set(value):
-		_crack_damage = clampf(value, 0.0, 1.0)
-		set_instance_shader_parameter("crack_damage", _crack_damage)
+var _crack_damage: float
 
 
 func _ready() -> void:
@@ -39,30 +36,26 @@ func apply_impact(vehicle: Vehicle, hit: Vector3, velocity_change: Vector3) -> v
 	if shock < 0.5:
 		return
 
-	if _crack_damage == 0.0:
-		_start_cracks(to_local(vehicle.to_global(hit)))
-
-	_crack_damage += shock / (4.5 if side else 6.5)
+	var was_intact := _crack_damage == 0.0
+	_crack_damage = minf(1.0, _crack_damage + shock / (4.5 if side else 6.5))
 	if _crack_damage == 1.0:
 		_shatter(vehicle, bounds, outward * minf(shock * 0.18, 3.0))
+	elif was_intact:
+		_crack()
 
 
 func repair() -> void:
 	super()
 	_crack_damage = 0.0
+	set_instance_shader_parameter("crack_seed", null)
 	show()
 
 
-func _start_cracks(local_hit: Vector3) -> void:
+func _crack() -> void:
 	var bounds := get_aabb()
-	var drop_axis := bounds.get_shortest_axis_index() as Vector3.Axis # Keep only 2 widest axes.
-	var origin := local_hit.clamp(bounds.position, bounds.end)
-	set_instance_shader_parameter("crack_origin", _project_pane(origin, drop_axis))
+	set_instance_shader_parameter("pane_center", bounds.get_center())
+	set_instance_shader_parameter("pane_size", bounds.size)
 	set_instance_shader_parameter("crack_seed", randf() * TAU)
-
-	set_instance_shader_parameter("pane_drop_axis", drop_axis)
-	set_instance_shader_parameter("pane_center", _project_pane(bounds.get_center(), drop_axis))
-	set_instance_shader_parameter("pane_size", _project_pane(bounds.size, drop_axis))
 
 
 func _shatter(vehicle: Vehicle, bounds: AABB, velocity: Vector3) -> void:
@@ -80,11 +73,3 @@ func _shatter(vehicle: Vehicle, bounds: AABB, velocity: Vector3) -> void:
 	vehicle.add_child(shatter)
 	shatter.finished.connect(shatter.queue_free)
 	shatter.emitting = true
-
-
-static func _project_pane(v: Vector3, drop_axis: Vector3.Axis) -> Vector2:
-	if drop_axis == Vector3.AXIS_X:
-		return Vector2(v.z, v.y)
-	if drop_axis == Vector3.AXIS_Y:
-		return Vector2(v.x, v.z)
-	return Vector2(v.x, v.y)
