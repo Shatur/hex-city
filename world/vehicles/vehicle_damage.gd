@@ -23,24 +23,28 @@ var dents: PackedVector2Array
 ## Should be assigned before registering wheels or applying impacts.
 var bounds: AABB
 
-var _front_clearance := MAX_DENT
-var _rear_clearance := MAX_DENT
+var front_arch := WheelArch.new()
+var rear_arch := WheelArch.new()
 
 
 func _init() -> void:
 	dents.resize(ANCHORS.size())
 
 
-## Adds wheel to limit the deformation.
+## Limits deformation so the corners don't fold into the tires.
 ##
-## Denting beyond wheels doesn't look nice.
+## The vehicle origin should be between the front and rear wheels.
 func register_wheel(z: float, radius: float) -> void:
 	const ADDITIONAL_MARGIN := 0.13
 	var margin := radius + ADDITIONAL_MARGIN
-	var front := bounds.end.z - z - margin
-	var rear := z - bounds.position.z - margin
-	_front_clearance = clampf(front, 0.0, _front_clearance)
-	_rear_clearance = clampf(rear, 0.0, _rear_clearance)
+	var arch := front_arch if z > 0.0 else rear_arch
+
+	if absf(z) > absf(arch.z):
+		arch.z = z
+		arch.radius = radius
+
+	var distance := bounds.end.z - z if z > 0.0 else z - bounds.position.z
+	arch.clearance = clampf(distance - margin, 0.0, arch.clearance)
 
 
 func apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
@@ -70,5 +74,14 @@ func _limit_dent(anchor: Vector2, dent: Vector2) -> Vector2:
 
 	# Corners have less room to fold than the middle of a bumper.
 	const SIDE_CLEARANCE := 0.18
-	var limit := Vector2(SIDE_CLEARANCE, _front_clearance if anchor.y > 0.0 else _rear_clearance)
+	var limit := Vector2(
+		SIDE_CLEARANCE,
+		front_arch.clearance if anchor.y > 0.0 else rear_arch.clearance,
+	)
 	return dent.clamp(-limit, limit)
+
+
+class WheelArch:
+	var z: float
+	var radius: float
+	var clearance := MAX_DENT

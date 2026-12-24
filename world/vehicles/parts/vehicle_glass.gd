@@ -12,10 +12,8 @@ func _ready() -> void:
 	material_override = preload("res://world/vehicles/parts/glass.tres")
 
 
-func _validate_property(property: Dictionary) -> void:
-	if property.name == "material_override":
-		property.usage |= PROPERTY_USAGE_READ_ONLY
-		property.usage &= ~PROPERTY_USAGE_STORAGE
+func setup(_vehicle: Vehicle) -> void:
+	pass
 
 
 func apply_paint(_color: Color) -> void:

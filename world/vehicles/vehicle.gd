@@ -77,7 +77,9 @@ func _ready() -> void:
 
 	if hull:
 		damage.bounds = hull.get_bounds()
+
 	_setup_wheels()
+	_setup_parts()
 
 
 func _physics_process(delta: float) -> void:
@@ -103,6 +105,12 @@ func _setup_wheels() -> void:
 		# in model previews.
 		for mesh: MeshInstance3D in wheel.find_children("", "MeshInstance3D", false, false):
 			mesh.position = Vector3.ZERO
+
+
+func _setup_parts() -> void:
+	if damage.bounds.has_volume():
+		for part: VehiclePart in find_children("", "VehiclePart", true, false):
+			part.setup(self)
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
