@@ -7,6 +7,18 @@ extends MeshInstance3D
 ## The deformation shader assumes that parts are only translated
 ## relative to the vehicle.
 
+## Shader parameter names in the same order as [constant VehicleDamage.ANCHORS].
+const DENT_PARAMS: Array[StringName] = [
+	"front_left_dent",
+	"front_dent",
+	"front_right_dent",
+	"right_dent",
+	"rear_right_dent",
+	"rear_dent",
+	"rear_left_dent",
+	"left_dent",
+]
+
 ## How much this part deforms in response to damage.
 ##
 ## Zero keeps it rigid.
@@ -59,21 +71,11 @@ func apply_impact(vehicle: Vehicle, _hit: Vector3, _velocity_change: Vector3) ->
 	if deformation_weight == 0.0:
 		return
 
-	# Godot limits us to 16 instance uniforms. Pack 2 dents per uniform
-	# to leave enough room for glass cracking.
 	var dents := vehicle.damage.dents
-	set_instance_shader_parameter("front_corners", _weighted_pair(dents[0], dents[2]))
-	set_instance_shader_parameter("rear_corners", _weighted_pair(dents[6], dents[4]))
-	set_instance_shader_parameter("end_dents", _weighted_pair(dents[1], dents[5]))
-	set_instance_shader_parameter("side_dents", _weighted_pair(dents[7], dents[3]))
-
-
-func _weighted_pair(a: Vector2, b: Vector2) -> Vector4:
-	return Vector4(a.x, a.y, b.x, b.y) * deformation_weight
+	for i in dents.size():
+		set_instance_shader_parameter(DENT_PARAMS[i], dents[i] * deformation_weight)
 
 
 func repair() -> void:
-	set_instance_shader_parameter("front_corners", Vector4.ZERO)
-	set_instance_shader_parameter("rear_corners", Vector4.ZERO)
-	set_instance_shader_parameter("end_dents", Vector4.ZERO)
-	set_instance_shader_parameter("side_dents", Vector4.ZERO)
+	for param in DENT_PARAMS:
+		set_instance_shader_parameter(param, null)

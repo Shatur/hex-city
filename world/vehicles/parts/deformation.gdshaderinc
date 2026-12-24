@@ -5,11 +5,14 @@ instance uniform vec2 front_arch; // Wheel center Z and tire radius, in meters.
 instance uniform vec2 rear_arch;
 
 // Vehicle-local XZ offsets, scaled by the part's deformation weight.
-// Paired left to right or front to rear.
-instance uniform vec4 front_corners;
-instance uniform vec4 rear_corners;
-instance uniform vec4 end_dents;
-instance uniform vec4 side_dents;
+instance uniform vec2 front_left_dent;
+instance uniform vec2 front_dent;
+instance uniform vec2 front_right_dent;
+instance uniform vec2 right_dent;
+instance uniform vec2 rear_right_dent;
+instance uniform vec2 rear_dent;
+instance uniform vec2 rear_left_dent;
+instance uniform vec2 left_dent;
 
 // Returns how strongly the wheel arch suppresses deformation at this Z position.
 float arch_mask(float point_z, vec2 arch) {
@@ -26,11 +29,11 @@ float arch_mask(float point_z, vec2 arch) {
 vec2 panel_shift(vec2 uv) {
 	bool front = uv.y > 0.0;
 	bool right = uv.x > 0.0;
-	vec2 left_corner = front ? front_corners.xy : rear_corners.xy;
-	vec2 right_corner = front ? front_corners.zw : rear_corners.zw;
+	vec2 left_corner = front ? front_left_dent : rear_left_dent;
+	vec2 right_corner = front ? front_right_dent : rear_right_dent;
 	vec2 corner = right ? right_corner : left_corner;
-	vec2 end = front ? end_dents.xy : end_dents.zw;
-	vec2 side = right ? side_dents.zw : side_dents.xy;
+	vec2 end = front ? front_dent : rear_dent;
+	vec2 side = right ? right_dent : left_dent;
 
 	const float SIDE_REACH = 0.65;
 	float abs_x = abs(uv.x);
