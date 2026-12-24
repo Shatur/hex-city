@@ -46,6 +46,7 @@ extends VehicleBody3D
 var damage := VehicleDamage.new()
 
 var _rear_wheels: Array[VehicleWheel3D]
+var _wheel_count := 0
 var _steer := 0.0
 
 
@@ -134,7 +135,9 @@ func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 
 
 func _setup_wheels() -> void:
-	for wheel: VehicleWheel3D in find_children("", "VehicleWheel3D", false, false):
+	var wheels := find_children("", "VehicleWheel3D", false, false)
+	_wheel_count = wheels.size()
+	for wheel: VehicleWheel3D in wheels:
 		damage.register_wheel(wheel.position.z, wheel.wheel_radius)
 		if wheel.position.z < 0.0:
 			_rear_wheels.append(wheel)
@@ -191,20 +194,19 @@ func drive(throttle: float, turn: float, delta: float) -> void:
 
 	# Brake before reversing, or passivly decelerate when there's no throttle.
 	const REVERSE_THRESHOLD := 0.6
-	const WHEEL_COUNT := 4
 	var stopping := speed * throttle < -REVERSE_THRESHOLD
 	if stopping or is_zero_approx(throttle):
 		const PASSIVE_DECELERATION := 3.2
 		var deceleration := braking_deceleration if stopping else PASSIVE_DECELERATION
 		engine_force = 0.0
-		brake = mass * minf(abs_speed, deceleration * delta) / WHEEL_COUNT
+		brake = mass * minf(abs_speed, deceleration * delta) / _wheel_count
 		return
 
 	# Gradually reduce engine force toward the speed limit.
 	const POWER_FALLOFF := 0.65
 	var limit := top_speed if throttle > 0.0 else reverse_speed
 	var power := 1.0 - smoothstep(POWER_FALLOFF * limit, limit, abs_speed)
-	engine_force = throttle * mass * acceleration * power / WHEEL_COUNT
+	engine_force = throttle * mass * acceleration * power / _wheel_count
 	brake = 0.0
 
 
