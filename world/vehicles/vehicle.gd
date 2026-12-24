@@ -41,7 +41,7 @@ extends VehicleBody3D
 		if is_node_ready():
 			_apply_paint()
 
-@onready var hull: VehicleHull = find_children("", "VehicleHull", false, false).pop_front()
+@onready var _hull: VehicleHull = find_children("", "VehicleHull", false, false).pop_front()
 
 var damage := VehicleDamage.new()
 
@@ -75,8 +75,8 @@ func _ready() -> void:
 		child_order_changed.connect(update_configuration_warnings)
 		return
 
-	if hull:
-		damage.bounds = hull.get_rest_bounds()
+	if _hull:
+		damage.bounds = _hull.get_rest_bounds()
 
 	_setup_wheels()
 	_setup_parts()
@@ -126,8 +126,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 	damage.apply_impact(hit, velocity_change)
-	if hull:
-		hull.deform(damage)
+	if _hull:
+		_hull.deform(damage)
 
 	for part: VehiclePart in find_children("", "VehiclePart", true, false):
 		part.apply_impact(self, hit, velocity_change)
@@ -161,8 +161,8 @@ func _apply_paint() -> void:
 
 func repair() -> void:
 	damage.repair()
-	if hull:
-		hull.repair()
+	if _hull:
+		_hull.repair()
 
 	for part: VehiclePart in find_children("", "VehiclePart", true, false):
 		part.repair()
