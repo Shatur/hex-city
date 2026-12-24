@@ -44,13 +44,6 @@ func apply_impact(vehicle: Vehicle, hit: Vector3, velocity_change: Vector3) -> v
 		_crack()
 
 
-func repair() -> void:
-	super()
-	_crack_damage = 0.0
-	set_instance_shader_parameter("crack_seed", null)
-	show()
-
-
 func _crack() -> void:
 	var bounds := get_aabb()
 	set_instance_shader_parameter("pane_center", bounds.get_center())
@@ -73,3 +66,10 @@ func _shatter(vehicle: Vehicle, bounds: AABB, velocity: Vector3) -> void:
 	vehicle.add_child(shatter)
 	shatter.finished.connect(shatter.queue_free)
 	shatter.emitting = true
+
+
+func repair() -> void:
+	super()
+	_crack_damage = 0.0
+	set_instance_shader_parameter("crack_seed", null)
+	show()
