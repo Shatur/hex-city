@@ -1,19 +1,22 @@
 class_name VehicleFragment
 extends RigidBody3D
-## Visual representation of a detached [class VehicleDetachable].
+## Physical copy of a vehicle part and its visible children.
+
+var _vehicle: Vehicle
 
 
 func _init(part: VehiclePart, vehicle: Vehicle) -> void:
+	_vehicle = vehicle
 	top_level = true
 	transform = part.global_transform
 	collision_layer = 0 # Keep debris out of wheel raycasts.
-	add_collision_exception_with(vehicle)
+	add_collision_exception_with(_vehicle)
 
 	var points: PackedVector3Array
-	_add_part(part, vehicle.damage, points)
+	_add_part(part, _vehicle.damage, points)
 	for child: VehiclePart in part.find_children("", "VehiclePart", true, false):
 		if child.is_visible_in_tree():
-			_add_part(child, vehicle.damage, points)
+			_add_part(child, _vehicle.damage, points)
 
 	var hull := ConvexPolygonShape3D.new()
 	hull.points = points
@@ -22,24 +25,10 @@ func _init(part: VehiclePart, vehicle: Vehicle) -> void:
 	collider.shape = hull
 	add_child(collider)
 
-	_apply_motion(vehicle, part)
-
 
 func _ready() -> void:
-	const LIFETIME := 10.0
-	get_tree().create_timer(LIFETIME, false).timeout.connect(queue_free)
-
-
-func _apply_motion(vehicle: Vehicle, part: VehiclePart) -> void:
-	const OUTWARD_SPEED := 2.5
-	const UPWARD_SPEED := 2.5
-	var center := part.to_global(part.get_aabb().get_center())
-	var outward := vehicle.to_global(vehicle.damage.bounds.get_center()).direction_to(center)
-	linear_velocity = vehicle.get_velocity_at_position(center)
-	linear_velocity += outward * OUTWARD_SPEED + Vector3.UP * UPWARD_SPEED
-
-	const TUMBLE_SPEED := 4.0
-	angular_velocity = vehicle.angular_velocity + Vector3.UP.cross(outward) * TUMBLE_SPEED
+	linear_velocity = _vehicle.get_velocity_at_position(_get_center_of_mass())
+	angular_velocity = _vehicle.angular_velocity
 
 
 func _add_part(part: VehiclePart, damage: VehicleDamage, points: PackedVector3Array) -> void:
@@ -75,3 +64,24 @@ static func _deform_vertices(
 		var vehicle_point := vertices[i] + origin
 		var displacement := damage.deform_point(vehicle_point) - vehicle_point
 		vertices[i] += displacement * part.deformation_weight
+
+
+## Kicks the fragment away from the vehicle, preserving its current motion.
+func detach() -> void:
+	var vehicle_center := _vehicle.to_global(_vehicle.damage.bounds.get_center())
+	var outward := vehicle_center.direction_to(_get_center_of_mass())
+
+	const OUTWARD_SPEED := 2.5
+	const UPWARD_SPEED := 2.5
+	const TUMBLE_SPEED := 4.0
+	linear_velocity += outward * OUTWARD_SPEED + Vector3.UP * UPWARD_SPEED
+	angular_velocity += Vector3.UP.cross(outward) * TUMBLE_SPEED
+
+	const LIFETIME := 10.0
+	get_tree().create_timer(LIFETIME, false).timeout.connect(queue_free)
+	_vehicle = null
+
+
+func _get_center_of_mass() -> Vector3:
+	var state := PhysicsServer3D.body_get_direct_state(get_rid())
+	return global_position + state.center_of_mass
