@@ -5,22 +5,21 @@ extends VehiclePart
 var _damage: float
 
 
-func _ready() -> void:
-	material_override = preload("res://world/vehicles/parts/glass.tres")
+func _get_material() -> Material:
+	return preload("res://world/vehicles/parts/glass.tres")
 
 
-func apply_paint(_color: Color) -> void:
+func _apply_paint(_color: Color) -> void:
 	# Glass keeps its own color regardless of the vehicle's paint.
 	pass
 
 
-func apply_impact(vehicle: Vehicle, hit: Vector3, velocity_change: Vector3) -> void:
-	if _damage == 1.0:
+func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
+	super(hit, velocity_change)
+	if not is_visible_in_tree():
 		return
 
-	super(vehicle, hit, velocity_change)
-
-	var bounds := (vehicle.global_transform.affine_inverse() * global_transform) * get_aabb()
+	var bounds := (_vehicle.global_transform.affine_inverse() * global_transform) * get_aabb()
 	var center := bounds.get_center()
 	var side := bounds.size.x < bounds.size.z
 	var axis := Vector3.AXIS_X if side else Vector3.AXIS_Z
@@ -39,7 +38,7 @@ func apply_impact(vehicle: Vehicle, hit: Vector3, velocity_change: Vector3) -> v
 	var was_intact := _damage == 0.0
 	_damage = minf(1.0, _damage + shock / (4.5 if side else 6.5))
 	if _damage == 1.0:
-		_shatter(vehicle, bounds, outward * minf(shock * 0.18, 3.0))
+		_shatter(bounds, outward * minf(shock * 0.18, 3.0))
 	elif was_intact:
 		_crack()
 
@@ -51,24 +50,24 @@ func _crack() -> void:
 	set_instance_shader_parameter("crack_seed", randf() * TAU)
 
 
-func _shatter(vehicle: Vehicle, bounds: AABB, velocity: Vector3) -> void:
+func _shatter(bounds: AABB, velocity: Vector3) -> void:
 	hide()
 
 	const SHATTER := preload("res://world/vehicles/parts/glass_shatter.tscn")
 	var shatter: GPUParticles3D = SHATTER.instantiate()
-	shatter.transform = vehicle.global_transform.translated_local(bounds.get_center())
+	shatter.transform = _vehicle.global_transform.translated_local(bounds.get_center())
 
 	var particles := shatter.process_material as ParticleProcessMaterial
 	particles.emission_box_extents = bounds.size * 0.5
-	var drift := vehicle.linear_velocity * 0.25 + Vector3.UP * 2.5
-	particles.direction = (velocity + vehicle.global_basis.inverse() * drift).normalized()
+	var drift := _vehicle.linear_velocity * 0.25 + Vector3.UP * 2.5
+	particles.direction = (velocity + _vehicle.global_basis.inverse() * drift).normalized()
 
-	vehicle.add_child(shatter)
+	_vehicle.add_child(shatter)
 	shatter.finished.connect(shatter.queue_free)
 	shatter.emitting = true
 
 
-func repair() -> void:
+func _repair() -> void:
 	super()
 	_damage = 0.0
 	set_instance_shader_parameter("crack_seed", null)

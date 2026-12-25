@@ -2,6 +2,14 @@
 class_name Vehicle
 extends VehicleBody3D
 
+signal paint_changed(color: Color)
+signal repaired
+
+## Emitted on collision.
+##
+## Both vectors are vehicle-local. The velocity change is in m/s above the impact threshold.
+signal impacted(hit: Vector3, velocity_change: Vector3)
+
 ## Maximum forward speed.
 ##
 ## Engine force gradually decreases as this speed is approached.
@@ -38,11 +46,9 @@ extends VehicleBody3D
 @export_color_no_alpha var paint := Color.WHITE:
 	set(value):
 		paint = value
-		if is_node_ready():
-			_apply_paint()
+		paint_changed.emit(paint)
 
 @onready var _hull: VehicleHull = find_children("", "VehicleHull", false, false).pop_front()
-@onready var _parts: Array[VehiclePart] = _find_parts()
 @onready var _wheels: Array[VehicleWheel3D] = _find_wheels()
 
 var damage := VehicleDamage.new()
@@ -72,14 +78,12 @@ func _get_configuration_warnings() -> PackedStringArray:
 
 func _ready() -> void:
 	set_physics_process(false)
-	_apply_paint()
 	if Engine.is_editor_hint():
 		child_order_changed.connect(update_configuration_warnings)
 		return
 
 	_setup_wheels()
 	_setup_damage()
-	_setup_parts()
 
 
 func _physics_process(delta: float) -> void:
@@ -124,12 +128,6 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			_apply_impact(hit, change)
 
 
-func _find_parts() -> Array[VehiclePart]:
-	var parts: Array[VehiclePart]
-	parts.assign(find_children("", "VehiclePart", true, false))
-	return parts
-
-
 func _find_wheels() -> Array[VehicleWheel3D]:
 	var wheels: Array[VehicleWheel3D]
 	wheels.assign(find_children("", "VehicleWheel3D", false, false))
@@ -141,12 +139,7 @@ func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 	if _hull:
 		_hull.deform(damage)
 
-	# Iterate backwards to process children first.
-	# Otherwise, a parent hidden by the impact would cause its children to skip it.
-	for i in range(_parts.size() - 1, -1, -1):
-		var part := _parts[i]
-		if part.is_visible_in_tree():
-			part.apply_impact(self, hit, velocity_change)
+	impacted.emit(hit, velocity_change)
 
 
 func _setup_wheels() -> void:
@@ -171,24 +164,12 @@ func _setup_damage() -> void:
 		damage.register_wheel(wheel.position.z, wheel.wheel_radius)
 
 
-func _setup_parts() -> void:
-	if damage.bounds.has_volume():
-		for part in _parts:
-			part.setup(self)
-
-
-func _apply_paint() -> void:
-	for part in _parts:
-		part.apply_paint(paint)
-
-
 func repair() -> void:
 	damage.repair()
 	if _hull:
 		_hull.repair()
 
-	for part in _parts:
-		part.repair()
+	repaired.emit()
 
 
 func set_driven(enabled: bool) -> void:

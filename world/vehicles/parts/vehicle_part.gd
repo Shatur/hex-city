@@ -24,9 +24,51 @@ const DENT_PARAMS: Array[StringName] = [
 ## Zero keeps it rigid.
 @export_range(0.0, 1.0, 0.01) var deformation_weight := 1.0
 
+var _vehicle: Vehicle
 
-func _ready() -> void:
-	material_override = preload("res://world/vehicles/parts/part.tres")
+
+func _enter_tree() -> void:
+	material_override = _get_material()
+	_vehicle = _find_vehicle()
+	if not _vehicle:
+		return
+
+	_vehicle.paint_changed.connect(_apply_paint)
+	_apply_paint(_vehicle.paint)
+
+	if not Engine.is_editor_hint():
+		_vehicle.impacted.connect(_apply_impact)
+		_vehicle.repaired.connect(_repair)
+		_vehicle.ready.connect(_setup_deformation)
+		if _vehicle.is_node_ready():
+			_setup_deformation()
+
+
+func _exit_tree() -> void:
+	if not _vehicle:
+		return
+
+	_vehicle.paint_changed.disconnect(_apply_paint)
+	if not Engine.is_editor_hint():
+		_vehicle.impacted.disconnect(_apply_impact)
+		_vehicle.repaired.disconnect(_repair)
+		_vehicle.ready.disconnect(_setup_deformation)
+
+	_vehicle = null
+
+
+func _find_vehicle() -> Vehicle:
+	var ancestor := get_parent()
+	while ancestor:
+		if ancestor is Vehicle:
+			return ancestor
+		ancestor = ancestor.get_parent()
+
+	return null
+
+
+func _get_material() -> Material:
+	return preload("res://world/vehicles/parts/part.tres")
 
 
 func _validate_property(property: Dictionary) -> void:
@@ -35,8 +77,10 @@ func _validate_property(property: Dictionary) -> void:
 		property.usage &= ~PROPERTY_USAGE_STORAGE
 
 
-func setup(vehicle: Vehicle) -> void:
-	if deformation_weight == 0.0:
+func _setup_deformation() -> void:
+	var damage := _vehicle.damage
+	if deformation_weight == 0.0 or not damage.bounds.has_volume():
+		set_instance_shader_parameter("hull_size", null)
 		return
 
 	# Godot's visibility checks don't account for vertex shader displacement.
@@ -44,10 +88,9 @@ func setup(vehicle: Vehicle) -> void:
 
 	# Store the initial position relative to the vehicle so dents stay attached
 	# to moving parts, including those nested under a door.
-	var origin := vehicle.to_local(global_position)
+	var origin := _vehicle.to_local(global_position)
 	set_instance_shader_parameter("rest_origin", origin)
 
-	var damage := vehicle.damage
 	set_instance_shader_parameter("hull_center", damage.bounds.get_center())
 	set_instance_shader_parameter("hull_size", damage.bounds.size)
 
@@ -55,27 +98,26 @@ func setup(vehicle: Vehicle) -> void:
 	var rear := damage.rear_arch
 	set_instance_shader_parameter("front_arch", Vector2(front.z, front.radius))
 	set_instance_shader_parameter("rear_arch", Vector2(rear.z, rear.radius))
+	_update_deformation()
 
 
-func apply_paint(color: Color) -> void:
+func _apply_paint(color: Color) -> void:
 	# Instance shader parameters bypass _validate_property().
 	# Set the tint directly on the rendering server to avoid serializing it.
 	RenderingServer.instance_geometry_set_shader_parameter(get_instance(), "tint", color)
 
 
-## Updates the deformation shader from the vehicle's accumulated dents.
-##
-## Both impact vectors are vehicle-local. The velocity change is in m/s
-## above the impact threshold.
-func apply_impact(vehicle: Vehicle, _hit: Vector3, _velocity_change: Vector3) -> void:
-	if deformation_weight == 0.0:
-		return
+func _apply_impact(_hit: Vector3, _velocity_change: Vector3) -> void:
+	if is_visible_in_tree() and deformation_weight != 0.0:
+		_update_deformation()
 
-	var dents := vehicle.damage.dents
+
+func _update_deformation() -> void:
+	var dents := _vehicle.damage.dents
 	for i in dents.size():
 		set_instance_shader_parameter(DENT_PARAMS[i], dents[i] * deformation_weight)
 
 
-func repair() -> void:
+func _repair() -> void:
 	for param in DENT_PARAMS:
 		set_instance_shader_parameter(param, null)

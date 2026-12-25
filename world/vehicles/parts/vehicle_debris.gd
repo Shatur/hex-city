@@ -3,7 +3,7 @@ extends RigidBody3D
 ## Visual representation of a detached [class VehicleDetachable].
 
 
-func _init(vehicle: Vehicle, part: VehiclePart) -> void:
+func _init(part: VehiclePart, vehicle: Vehicle) -> void:
 	top_level = true
 	transform = part.global_transform
 	collision_layer = 0 # Keep debris out of wheel raycasts.
