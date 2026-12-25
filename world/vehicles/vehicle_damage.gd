@@ -2,6 +2,12 @@ class_name VehicleDamage
 extends RefCounted
 ## Accumulated collision damage.
 
+## Emitted after updating dents, even if the vehicle has no hull.
+##
+## Both vectors are vehicle-local. The velocity change is in m/s above the impact threshold.
+signal impacted(hit: Vector3, velocity_change: Vector3)
+signal repaired
+
 # Clockwise from the front left, with the vehicle facing +Z.
 const ANCHORS: Array[Vector2] = [
 	Vector2(-1, 1),
@@ -18,9 +24,7 @@ const MAX_DENT := 0.55
 ## Deformation offsets per [constant ANCHORS] in meters.
 var dents: PackedVector2Array
 
-## Hull bounds.
-##
-## Should be assigned before registering wheels or applying impacts.
+## Combined undeformed hull bounds.
 var bounds: AABB
 
 var front_arch := WheelArch.new()
@@ -29,6 +33,14 @@ var rear_arch := WheelArch.new()
 
 func _init() -> void:
 	dents.resize(ANCHORS.size())
+
+
+## Expands the deformation bounds to include the hull.
+##
+## All hulls should be registered before registering wheels or applying impacts.
+func register_hull(rest_bounds: AABB) -> void:
+	# Merging with an empty AABB would also include the vehicle origin.
+	bounds = bounds.merge(rest_bounds) if bounds.has_volume() else rest_bounds
 
 
 ## Limits deformation so the corners don't fold into the tires.
@@ -48,9 +60,13 @@ func register_wheel(z: float, radius: float) -> void:
 
 
 func apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
-	if not bounds.has_volume():
-		return
+	if bounds.has_volume():
+		_apply_dents(hit, velocity_change)
 
+	impacted.emit(hit, velocity_change)
+
+
+func _apply_dents(hit: Vector3, velocity_change: Vector3) -> void:
 	const DENT_PER_SPEED := 0.04 # Meters per m/s above the impact threshold.
 	var center := bounds.get_center()
 	var half_size := Vector2(bounds.size.x, bounds.size.z) * 0.5
@@ -65,6 +81,7 @@ func apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 
 func repair() -> void:
 	dents.fill(Vector2.ZERO)
+	repaired.emit()
 
 
 ## Returns the deformed position of a vehicle point.

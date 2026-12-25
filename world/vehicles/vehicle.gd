@@ -3,12 +3,6 @@ class_name Vehicle
 extends VehicleBody3D
 
 signal paint_changed(color: Color)
-signal repaired
-
-## Emitted on collision.
-##
-## Both vectors are vehicle-local. The velocity change is in m/s above the impact threshold.
-signal impacted(hit: Vector3, velocity_change: Vector3)
 
 ## Maximum forward speed.
 ##
@@ -48,7 +42,6 @@ signal impacted(hit: Vector3, velocity_change: Vector3)
 		paint = value
 		paint_changed.emit(paint)
 
-@onready var _hull: VehicleHull = find_children("", "VehicleHull", false, false).pop_front()
 @onready var _wheels: Array[VehicleWheel3D] = _find_wheels()
 
 var damage := VehicleDamage.new()
@@ -67,11 +60,8 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if not driver_seat:
 		warnings.append("No driver seat is assigned, so the driver won't sit inside the vehicle.")
 
-	var count := find_children("", "VehicleHull", false, false).size()
-	if count == 0:
+	if find_children("", "VehicleHull", false, false).is_empty():
 		warnings.append("Add a VehicleHull as a direct child to enable vehicle deformation.")
-	elif count > 1:
-		warnings.append("Only the first VehicleHull child will be used for deformation.")
 
 	return warnings
 
@@ -83,7 +73,6 @@ func _ready() -> void:
 		return
 
 	_setup_wheels()
-	_setup_damage()
 
 
 func _physics_process(delta: float) -> void:
@@ -125,7 +114,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		if impact.strength > MIN_IMPACT:
 			var hit := impact.weighted_position / impact.strength
 			var change := impact.velocity_change * (1.0 - MIN_IMPACT / impact.strength)
-			_apply_impact(hit, change)
+			damage.apply_impact(hit, change)
 
 
 func _find_wheels() -> Array[VehicleWheel3D]:
@@ -134,16 +123,9 @@ func _find_wheels() -> Array[VehicleWheel3D]:
 	return wheels
 
 
-func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
-	damage.apply_impact(hit, velocity_change)
-	if _hull:
-		_hull.deform(damage)
-
-	impacted.emit(hit, velocity_change)
-
-
 func _setup_wheels() -> void:
 	for wheel in _wheels:
+		damage.register_wheel(wheel.position.z, wheel.wheel_radius)
 		if wheel.position.z < 0.0:
 			_rear_wheels.append(wheel)
 
@@ -154,22 +136,6 @@ func _setup_wheels() -> void:
 		# in model previews.
 		for mesh: MeshInstance3D in wheel.find_children("", "MeshInstance3D", false, false):
 			mesh.position = Vector3.ZERO
-
-
-func _setup_damage() -> void:
-	if _hull:
-		damage.bounds = _hull.get_rest_bounds()
-
-	for wheel in _wheels:
-		damage.register_wheel(wheel.position.z, wheel.wheel_radius)
-
-
-func repair() -> void:
-	damage.repair()
-	if _hull:
-		_hull.repair()
-
-	repaired.emit()
 
 
 func set_driven(enabled: bool) -> void:

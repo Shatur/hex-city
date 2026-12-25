@@ -40,8 +40,8 @@ func _ready() -> void:
 
 	# Children connect first in _ready(), so they process impacts first.
 	# Otherwise, a parent hidden by the impact would cause its children to skip it.
-	_vehicle.impacted.connect(_apply_impact)
-	_vehicle.repaired.connect(_repair)
+	_vehicle.damage.impacted.connect(_apply_impact)
+	_vehicle.damage.repaired.connect(_repair)
 	_vehicle.ready.connect(_setup_deformation, CONNECT_ONE_SHOT)
 
 
