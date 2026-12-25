@@ -42,10 +42,9 @@ signal paint_changed(color: Color)
 		paint = value
 		paint_changed.emit(paint)
 
-@onready var _wheels: Array[VehicleWheel3D] = _find_wheels()
-
 var damage := VehicleDamage.new()
 
+var _wheel_count: int
 var _rear_wheels: Array[VehicleWheel3D]
 var _steer := 0.0
 
@@ -117,14 +116,10 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			damage.apply_impact(hit, change)
 
 
-func _find_wheels() -> Array[VehicleWheel3D]:
-	var wheels: Array[VehicleWheel3D]
-	wheels.assign(find_children("", "VehicleWheel3D", false, false))
-	return wheels
-
-
 func _setup_wheels() -> void:
-	for wheel in _wheels:
+	var wheels := find_children("", "VehicleWheel3D", false, false)
+	_wheel_count = wheels.size()
+	for wheel: VehicleWheel3D in wheels:
 		damage.register_wheel(wheel.position.z, wheel.wheel_radius)
 		if wheel.position.z < 0.0:
 			_rear_wheels.append(wheel)
@@ -166,14 +161,14 @@ func drive(throttle: float, turn: float, delta: float) -> void:
 		const PASSIVE_DECELERATION := 3.2
 		var deceleration := braking_deceleration if stopping else PASSIVE_DECELERATION
 		engine_force = 0.0
-		brake = mass * minf(abs_speed, deceleration * delta) / _wheels.size()
+		brake = mass * minf(abs_speed, deceleration * delta) / _wheel_count
 		return
 
 	# Gradually reduce engine force toward the speed limit.
 	const POWER_FALLOFF := 0.65
 	var limit := top_speed if throttle > 0.0 else reverse_speed
 	var power := 1.0 - smoothstep(POWER_FALLOFF * limit, limit, abs_speed)
-	engine_force = throttle * mass * acceleration * power / _wheels.size()
+	engine_force = throttle * mass * acceleration * power / _wheel_count
 	brake = 0.0
 
 
