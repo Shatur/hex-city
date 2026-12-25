@@ -24,37 +24,25 @@ const DENT_PARAMS: Array[StringName] = [
 ## Zero keeps it rigid.
 @export_range(0.0, 1.0, 0.01) var deformation_weight := 1.0
 
-var _vehicle: Vehicle
+@onready var _vehicle: Vehicle = _find_vehicle()
 
 
-func _enter_tree() -> void:
+func _ready() -> void:
 	material_override = _get_material()
-	_vehicle = _find_vehicle()
 	if not _vehicle:
 		return
 
 	_vehicle.paint_changed.connect(_apply_paint)
 	_apply_paint(_vehicle.paint)
 
-	if not Engine.is_editor_hint():
-		_vehicle.impacted.connect(_apply_impact)
-		_vehicle.repaired.connect(_repair)
-		_vehicle.ready.connect(_setup_deformation)
-		if _vehicle.is_node_ready():
-			_setup_deformation()
-
-
-func _exit_tree() -> void:
-	if not _vehicle:
+	if Engine.is_editor_hint():
 		return
 
-	_vehicle.paint_changed.disconnect(_apply_paint)
-	if not Engine.is_editor_hint():
-		_vehicle.impacted.disconnect(_apply_impact)
-		_vehicle.repaired.disconnect(_repair)
-		_vehicle.ready.disconnect(_setup_deformation)
-
-	_vehicle = null
+	# Children connect first in _ready(), so they process impacts first.
+	# Otherwise, a parent hidden by the impact would cause its children to skip it.
+	_vehicle.impacted.connect(_apply_impact)
+	_vehicle.repaired.connect(_repair)
+	_vehicle.ready.connect(_setup_deformation, CONNECT_ONE_SHOT)
 
 
 func _find_vehicle() -> Vehicle:
@@ -80,7 +68,6 @@ func _validate_property(property: Dictionary) -> void:
 func _setup_deformation() -> void:
 	var damage := _vehicle.damage
 	if deformation_weight == 0.0 or not damage.bounds.has_volume():
-		set_instance_shader_parameter("hull_size", null)
 		return
 
 	# Godot's visibility checks don't account for vertex shader displacement.
@@ -98,7 +85,6 @@ func _setup_deformation() -> void:
 	var rear := damage.rear_arch
 	set_instance_shader_parameter("front_arch", Vector2(front.z, front.radius))
 	set_instance_shader_parameter("rear_arch", Vector2(rear.z, rear.radius))
-	_update_deformation()
 
 
 func _apply_paint(color: Color) -> void:
@@ -108,11 +94,9 @@ func _apply_paint(color: Color) -> void:
 
 
 func _apply_impact(_hit: Vector3, _velocity_change: Vector3) -> void:
-	if is_visible_in_tree() and deformation_weight != 0.0:
-		_update_deformation()
+	if not is_visible_in_tree() or deformation_weight == 0.0:
+		return
 
-
-func _update_deformation() -> void:
 	var dents := _vehicle.damage.dents
 	for i in dents.size():
 		set_instance_shader_parameter(DENT_PARAMS[i], dents[i] * deformation_weight)
