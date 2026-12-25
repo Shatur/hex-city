@@ -3,7 +3,7 @@ extends RigidBody3D
 ## Visual representation of a detached [class VehicleDetachable].
 
 
-func _init(vehicle: Vehicle, part: VehicleDetachable) -> void:
+func _init(vehicle: Vehicle, part: VehiclePart) -> void:
 	top_level = true
 	transform = part.global_transform
 	collision_layer = 0 # Keep debris out of wheel raycasts.
@@ -21,6 +21,25 @@ func _init(vehicle: Vehicle, part: VehicleDetachable) -> void:
 	var collider := CollisionShape3D.new()
 	collider.shape = hull
 	add_child(collider)
+
+	_apply_motion(vehicle, part)
+
+
+func _ready() -> void:
+	const LIFETIME := 10.0
+	get_tree().create_timer(LIFETIME, false).timeout.connect(queue_free)
+
+
+func _apply_motion(vehicle: Vehicle, part: VehiclePart) -> void:
+	const OUTWARD_SPEED := 2.5
+	const UPWARD_SPEED := 2.5
+	var center := part.to_global(part.get_aabb().get_center())
+	var outward := vehicle.to_global(vehicle.damage.bounds.get_center()).direction_to(center)
+	linear_velocity = vehicle.get_velocity_at_position(center)
+	linear_velocity += outward * OUTWARD_SPEED + Vector3.UP * UPWARD_SPEED
+
+	const TUMBLE_SPEED := 4.0
+	angular_velocity = vehicle.angular_velocity + Vector3.UP.cross(outward) * TUMBLE_SPEED
 
 
 func _add_part(part: VehiclePart, damage: VehicleDamage, points: PackedVector3Array) -> void:
