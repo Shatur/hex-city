@@ -2,7 +2,7 @@
 class_name VehicleGlass
 extends VehiclePart
 
-var _crack_damage: float
+var _damage: float
 
 
 func _ready() -> void:
@@ -15,7 +15,7 @@ func apply_paint(_color: Color) -> void:
 
 
 func apply_impact(vehicle: Vehicle, hit: Vector3, velocity_change: Vector3) -> void:
-	if _crack_damage == 1.0:
+	if _damage == 1.0:
 		return
 
 	super(vehicle, hit, velocity_change)
@@ -36,9 +36,9 @@ func apply_impact(vehicle: Vehicle, hit: Vector3, velocity_change: Vector3) -> v
 	if shock < 0.5:
 		return
 
-	var was_intact := _crack_damage == 0.0
-	_crack_damage = minf(1.0, _crack_damage + shock / (4.5 if side else 6.5))
-	if _crack_damage == 1.0:
+	var was_intact := _damage == 0.0
+	_damage = minf(1.0, _damage + shock / (4.5 if side else 6.5))
+	if _damage == 1.0:
 		_shatter(vehicle, bounds, outward * minf(shock * 0.18, 3.0))
 	elif was_intact:
 		_crack()
@@ -70,6 +70,6 @@ func _shatter(vehicle: Vehicle, bounds: AABB, velocity: Vector3) -> void:
 
 func repair() -> void:
 	super()
-	_crack_damage = 0.0
+	_damage = 0.0
 	set_instance_shader_parameter("crack_seed", null)
 	show()
