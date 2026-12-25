@@ -14,6 +14,12 @@ func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 	if not is_visible_in_tree():
 		return
 
+	_accumulate_damage(hit, velocity_change)
+	if _damage >= detach_threshold:
+		_replace_with_fragment().detach()
+
+
+func _accumulate_damage(hit: Vector3, velocity_change: Vector3) -> void:
 	# A hit at either end of a wide bumper should count as a direct hit.
 	var local_hit := to_local(_vehicle.to_global(hit))
 	var bounds := get_aabb()
@@ -21,11 +27,13 @@ func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 	var distance := local_hit.distance_to(closest)
 	var falloff := 1.0 - smoothstep(0.15, 0.85, distance)
 	_damage += velocity_change.length() * falloff
-	if _damage >= detach_threshold:
-		var fragment := VehicleFragment.new(self, _vehicle)
-		_vehicle.get_parent().add_child(fragment)
-		fragment.detach()
-		hide()
+
+
+func _replace_with_fragment() -> VehicleFragment:
+	var fragment := VehicleFragment.new(self, _vehicle)
+	_vehicle.add_child(fragment)
+	hide()
+	return fragment
 
 
 func _repair() -> void:

@@ -66,6 +66,14 @@ static func _deform_vertices(
 		vertices[i] += displacement * part.deformation_weight
 
 
+## Starts the fragment rotating around its hinge.
+func swing(spin: Vector3) -> void:
+	# Angular velocity alone would rotate the fragment around its center of mass.
+	# Add linear velocity to cancel the resulting motion at the hinge (which is the mesh origin).
+	linear_velocity += spin.cross(_get_center_of_mass() - global_position)
+	angular_velocity += spin
+
+
 ## Kicks the fragment away from the vehicle, preserving its current motion.
 func detach() -> void:
 	var vehicle_center := _vehicle.to_global(_vehicle.damage.bounds.get_center())
