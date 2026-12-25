@@ -112,7 +112,7 @@ func deform_point(point: Vector3) -> Vector3:
 	return point + Vector3(xz_shift.x, lift, xz_shift.y)
 
 
-# Interpolate each quadrant between its end, corner, side and fixed center.
+# Calculate the deformation at a UV coordinate by interpolating nearby anchor dents.
 func _panel_shift(uv: Vector2) -> Vector2:
 	var front := uv.y > 0.0
 	var right := uv.x > 0.0
