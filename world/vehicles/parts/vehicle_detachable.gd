@@ -22,7 +22,7 @@ func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 	var falloff := 1.0 - smoothstep(0.15, 0.85, distance)
 	_damage += velocity_change.length() * falloff
 	if _damage >= detach_threshold:
-		_vehicle.get_parent().add_child(VehicleDebris.new(self, _vehicle))
+		_vehicle.get_parent().add_child(VehicleFragment.new(self, _vehicle))
 		hide()
 
 

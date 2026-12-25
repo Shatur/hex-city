@@ -1,4 +1,4 @@
-class_name VehicleDebris
+class_name VehicleFragment
 extends RigidBody3D
 ## Visual representation of a detached [class VehicleDetachable].
 
