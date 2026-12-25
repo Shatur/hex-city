@@ -22,9 +22,7 @@ var _hinge: HingeJoint3D
 
 func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 	if _fragment:
-		_accumulate_damage(hit, velocity_change)
-		if _damage >= detach_threshold:
-			_detach()
+		_apply_damage(_get_impact_damage(hit, velocity_change))
 		return
 
 	super(hit, velocity_change)
@@ -34,6 +32,7 @@ func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 
 func _unhinge() -> void:
 	_fragment = _replace_with_fragment()
+	_fragment.impacted.connect(_apply_damage)
 
 	var axis := Basis.IDENTITY[hinge_axis]
 	_hinge = HingeJoint3D.new()
@@ -49,11 +48,18 @@ func _unhinge() -> void:
 	_fragment.swing(global_basis[hinge_axis] * signf(open_angle) * OPENING_SPEED)
 
 
+func _apply_damage(strength: float) -> void:
+	_damage += strength
+	if _damage >= detach_threshold:
+		_detach()
+
+
 func _detach() -> void:
 	_hinge.free()
 	# Godot removes collision exceptions between the connected bodies
 	# when freeing a joint, so we need to bring back our added exception for the vehicle.
 	_fragment.add_collision_exception_with(_vehicle)
+	_fragment.impacted.disconnect(_apply_damage)
 	_fragment.detach()
 	_fragment = null
 

@@ -4,6 +4,8 @@ extends VehicleBody3D
 
 signal paint_changed(color: Color)
 
+const MIN_IMPACT := 2.5 # m/s
+
 ## Maximum forward speed.
 ##
 ## Engine force gradually decreases as this speed is approached.
@@ -101,7 +103,6 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		impact.weighted_position += (local * state.get_contact_local_position(i)) * strength
 		impact.velocity_change += local.basis * normal * strength
 
-	const MIN_IMPACT := 2.5 # m/s
 	for collider in impacts:
 		var impact := impacts[collider]
 		if impact.strength > MIN_IMPACT:

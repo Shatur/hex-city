@@ -2,6 +2,9 @@ class_name VehicleFragment
 extends RigidBody3D
 ## Physical copy of a vehicle part and its visible children.
 
+## Velocity change in m/s above the impact threshold while swinging.
+signal impacted(strength: float)
+
 var _vehicle: Vehicle
 
 
@@ -29,6 +32,21 @@ func _init(part: VehiclePart, vehicle: Vehicle) -> void:
 func _ready() -> void:
 	linear_velocity = _vehicle.get_velocity_at_position(_get_center_of_mass())
 	angular_velocity = _vehicle.angular_velocity
+
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	if not state.get_contact_count():
+		return
+
+	# A single hit can span several contacts. Ignore friction along the surface.
+	var impulse := 0.0
+	for i in state.get_contact_count():
+		var normal := state.get_contact_local_normal(i)
+		impulse += state.get_contact_impulse(i).dot(normal)
+
+	var strength := impulse / mass
+	if strength > Vehicle.MIN_IMPACT:
+		impacted.emit(strength - Vehicle.MIN_IMPACT)
 
 
 func _add_part(part: VehiclePart, damage: VehicleDamage, points: PackedVector3Array) -> void:
@@ -68,6 +86,8 @@ static func _deform_vertices(
 
 ## Starts the fragment rotating around its hinge.
 func swing(spin: Vector3) -> void:
+	max_contacts_reported = 4
+
 	# Angular velocity alone would rotate the fragment around its center of mass.
 	# Add linear velocity to cancel the resulting motion at the hinge (which is the mesh origin).
 	linear_velocity += spin.cross(_get_center_of_mass() - global_position)
@@ -76,6 +96,8 @@ func swing(spin: Vector3) -> void:
 
 ## Kicks the fragment away from the vehicle, preserving its current motion.
 func detach() -> void:
+	max_contacts_reported = 0
+
 	var vehicle_center := _vehicle.to_global(_vehicle.damage.bounds.get_center())
 	var outward := vehicle_center.direction_to(_get_center_of_mass())
 
