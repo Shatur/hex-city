@@ -141,8 +141,12 @@ func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 	if _hull:
 		_hull.deform(damage)
 
-	for part in _parts:
-		part.apply_impact(self, hit, velocity_change)
+	# Iterate backwards to process children first.
+	# Otherwise, a parent hidden by the impact would cause its children to skip it.
+	for i in range(_parts.size() - 1, -1, -1):
+		var part := _parts[i]
+		if part.is_visible_in_tree():
+			part.apply_impact(self, hit, velocity_change)
 
 
 func _setup_wheels() -> void:
