@@ -23,12 +23,6 @@ signal paint_changed(color: Color)
 ## Maximum steering angle.
 @export_range(0.0, 1.2, 0.01, "radians_as_degrees") var max_steer_angle := 0.5
 
-## How quickly the steering moves toward the input target, per second.
-@export_range(0.0, 20.0, 0.1) var steer_speed := 4.0
-
-## Fraction of steering removed at top speed.
-@export_range(0.0, 1.0) var high_speed_steer_cut := 0.6
-
 ## Rear wheel brake force applied while the handbrake is held.
 @export_range(0.0, 500.0, 1.0) var handbrake_force := 128.0
 
@@ -151,8 +145,10 @@ func drive(throttle: float, turn: float, delta: float) -> void:
 	var abs_speed := absf(speed)
 	var speed_ratio := clampf(abs_speed / top_speed, 0.0, 1.0)
 
-	_steer = move_toward(_steer, turn, steer_speed * delta)
-	steering = -_steer * max_steer_angle * (1.0 - speed_ratio * high_speed_steer_cut)
+	const STEER_SPEED := 4.0
+	const HIGH_SPEED_STEER_CUT := 0.6
+	_steer = move_toward(_steer, turn, STEER_SPEED * delta)
+	steering = -_steer * max_steer_angle * (1.0 - speed_ratio * HIGH_SPEED_STEER_CUT)
 
 	# Brake before reversing, or passivly decelerate when there's no throttle.
 	const REVERSE_THRESHOLD := 0.6
