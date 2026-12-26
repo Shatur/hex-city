@@ -1,9 +1,10 @@
 shader_type spatial;
 render_mode specular_disabled;
 
-#include "../../materials/lighting.gdshaderinc"
+#include "res://world/materials/lighting.gdshaderinc"
 #include "deformation.gdshaderinc"
 
+// Use alpha channel as the weight for the tint instead of transparency.
 instance uniform vec4 tint : source_color = vec4(1.0);
 
 void vertex() {

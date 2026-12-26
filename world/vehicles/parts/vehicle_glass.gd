@@ -6,7 +6,7 @@ var _damage: float
 
 
 func _get_material() -> Material:
-	return preload("res://world/vehicles/parts/glass.tres")
+	return preload("res://world/vehicles/parts/materials/glass.tres")
 
 
 func _apply_paint(_color: Color) -> void:

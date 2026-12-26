@@ -56,7 +56,7 @@ func _find_vehicle() -> Vehicle:
 
 
 func _get_material() -> Material:
-	return preload("res://world/vehicles/parts/part.tres")
+	return preload("res://world/vehicles/parts/materials/part.tres")
 
 
 func _validate_property(property: Dictionary) -> void:

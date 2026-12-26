@@ -6,6 +6,6 @@ render_mode specular_disabled;
 instance uniform vec4 tint : source_color = vec4(1.0);
 
 void fragment() {
-	// Use alpha channel as the weight for the tint instead of transparency.
+	// TODO: Remove tint once we get rid from the temp CSG houses.
 	ALBEDO = COLOR.rgb * mix(vec3(1.0), tint.rgb, COLOR.a);
 }
