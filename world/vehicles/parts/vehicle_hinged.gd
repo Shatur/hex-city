@@ -56,6 +56,7 @@ func _apply_damage(strength: float) -> void:
 
 func _detach() -> void:
 	_hinge.free()
+	_hinge = null
 	# Godot removes collision exceptions between the connected bodies
 	# when freeing a joint, so we need to bring back our added exception for the vehicle.
 	_fragment.add_collision_exception_with(_vehicle)
@@ -69,3 +70,4 @@ func _repair() -> void:
 	if _fragment:
 		_fragment.queue_free()
 		_fragment = null
+		_hinge = null # Freed with the fragment since it's a child.
