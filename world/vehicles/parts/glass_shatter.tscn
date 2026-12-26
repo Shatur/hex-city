@@ -45,7 +45,6 @@ amount = 55
 lifetime = 2.0
 one_shot = true
 explosiveness = 1.0
-fixed_fps = 60
 visibility_aabb = AABB(-5, -5, -5, 10, 10, 10)
 process_material = SubResource("ParticleProcessMaterial_glass")
 draw_pass_1 = SubResource("PrismMesh_shard")
