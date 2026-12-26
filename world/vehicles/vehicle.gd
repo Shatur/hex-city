@@ -58,7 +58,20 @@ func _get_configuration_warnings() -> PackedStringArray:
 	if find_children("", "VehicleHull", false, false).is_empty():
 		warnings.append("Add a VehicleHull as a direct child to enable vehicle deformation.")
 
+	if not _has_engine_damage_vfx():
+		warnings.append(
+			"Add engine_damage_vfx.tscn as a direct child at the engine position to show damage effects."
+		)
+
 	return warnings
+
+
+func _has_engine_damage_vfx() -> bool:
+	for child in get_children():
+		if child.scene_file_path == "res://world/vehicles/engine_damage_vfx.tscn":
+			return true
+
+	return false
 
 
 func _ready() -> void:

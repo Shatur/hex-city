@@ -1,0 +1,31 @@
+extends Node3D
+
+@onready var _light_smoke: GPUParticles3D = $LightSmoke
+@onready var _heavy_smoke: GPUParticles3D = $HeavySmoke
+@onready var _fire: GPUParticles3D = $Fire
+@onready var _embers: GPUParticles3D = $Embers
+
+
+func _ready() -> void:
+	var vehicle := get_parent() as Vehicle
+	if not vehicle:
+		return
+
+	vehicle.damage.level_changed.connect(_update_effects)
+	_update_effects(vehicle.damage.level)
+
+
+func _update_effects(level: float) -> void:
+	var intensity := smoothstep(0.3, 0.6, level)
+	var heavy := smoothstep(0.6, 0.8, level)
+	_set_emission(_light_smoke, intensity * (1.0 - heavy))
+	_set_emission(_heavy_smoke, heavy)
+
+	var burning := is_equal_approx(level, 1.0)
+	_fire.emitting = burning
+	_embers.emitting = burning
+
+
+func _set_emission(emitter: GPUParticles3D, ratio: float) -> void:
+	emitter.amount_ratio = ratio
+	emitter.emitting = not is_zero_approx(ratio)

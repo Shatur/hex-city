@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://bncoc18qk5rr8"]
+
+[ext_resource type="Script" uid="uid://b1piu734v4jgq" path="res://world/vehicles/engine_damage_vfx.gd" id="1_urtog"]
+[ext_resource type="Material" uid="uid://ds61kbi5a8yvl" path="res://world/materials/standard.tres" id="2_tqhtm"]
+[ext_resource type="Material" uid="uid://c8fq3422x37dj" path="res://world/materials/unshaded.tres" id="3_unshaded"]
+[ext_resource type="SphereMesh" uid="uid://ddewe1lrsyuis" path="res://world/effects/sphere.tres" id="4_sphere"]
+
+[sub_resource type="Curve" id="Curve_puff"]
+_data = [Vector2(0, 0.5), 0.0, 1.7, 0, 0, Vector2(0.62, 1), 0.0, 0.0, 0, 0, Vector2(0.82, 0.93), -0.8, -0.8, 0, 0, Vector2(1, 0), -6.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_puff"]
+curve = SubResource("Curve_puff")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_light"]
+lifetime_randomness = 0.14
+emission_shape = 1
+emission_sphere_radius = 0.08
+direction = Vector3(0, 1, 0)
+spread = 13.0
+initial_velocity_min = 1.8
+initial_velocity_max = 2.2
+gravity = Vector3(1.6, 1.6, 0)
+scale_min = 0.4
+scale_max = 0.58
+scale_curve = SubResource("CurveTexture_puff")
+color = Color(0.61, 0.6, 0.64, 1)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_heavy"]
+lifetime_randomness = 0.16
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 2.1
+initial_velocity_max = 2.6
+gravity = Vector3(1.6, 1.6, 0)
+scale_min = 0.52
+scale_max = 0.84
+scale_curve = SubResource("CurveTexture_puff")
+color = Color(0.23, 0.205, 0.285, 1)
+
+[sub_resource type="Gradient" id="Gradient_fire"]
+offsets = PackedFloat32Array(0, 0.12, 0.35, 0.65, 1)
+colors = PackedColorArray(1, 0.95, 0.25, 1, 1, 0.75, 0.03, 1, 1, 0.21, 0.008, 1, 0.94, 0.038, 0.006, 1, 0.68, 0.016, 0.008, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_fire"]
+gradient = SubResource("Gradient_fire")
+
+[sub_resource type="Curve" id="Curve_flame"]
+_data = [Vector2(0, 0.65), 0.0, 2.0, 0, 0, Vector2(0.22, 1), 0.0, 0.0, 0, 0, Vector2(0.68, 0.62), -1.4, -1.4, 0, 0, Vector2(1, 0), -2.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_flame"]
+curve = SubResource("Curve_flame")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fire"]
+lifetime_randomness = 0.25
+emission_shape = 3
+emission_box_extents = Vector3(0.47, 0.08, 0.37)
+direction = Vector3(0, 1, 0)
+spread = 12.0
+initial_velocity_min = 2.3
+initial_velocity_max = 3.8
+gravity = Vector3(1.6, 2.5, 0)
+use_scale_3d = true
+scale_3d_min = Vector3(0.44, 0.86, 0.44)
+scale_3d_max = Vector3(0.76, 1.48, 0.76)
+scale_curve = SubResource("CurveTexture_flame")
+color_ramp = SubResource("GradientTexture1D_fire")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_embers"]
+lifetime_randomness = 0.24
+emission_shape = 1
+emission_sphere_radius = 0.4
+direction = Vector3(0, 1, 0)
+spread = 30.0
+initial_velocity_min = 3.5
+initial_velocity_max = 5.0
+gravity = Vector3(1.6, -1.2, 0)
+use_scale_3d = true
+scale_3d_min = Vector3(0.09, 0.18, 0.09)
+scale_3d_max = Vector3(0.16, 0.31, 0.16)
+scale_curve = SubResource("CurveTexture_puff")
+color = Color(1, 0.4, 0.02, 1)
+
+[node name="EngineDamageVFX" type="Node3D" unique_id=832182437]
+script = ExtResource("1_urtog")
+
+[node name="LightSmoke" type="GPUParticles3D" parent="." unique_id=1733984783]
+material_override = ExtResource("2_tqhtm")
+cast_shadow = 0
+emitting = false
+amount = 15
+lifetime = 0.85
+randomness = 0.35
+visibility_aabb = AABB(-15, -4, -15, 30, 9, 30)
+process_material = SubResource("ParticleProcessMaterial_light")
+draw_pass_1 = ExtResource("4_sphere")
+
+[node name="HeavySmoke" type="GPUParticles3D" parent="." unique_id=1197941169]
+material_override = ExtResource("2_tqhtm")
+cast_shadow = 0
+emitting = false
+amount = 23
+lifetime = 1.1
+randomness = 0.4
+visibility_aabb = AABB(-19, -5, -19, 38, 11, 38)
+process_material = SubResource("ParticleProcessMaterial_heavy")
+draw_pass_1 = ExtResource("4_sphere")
+
+[node name="Fire" type="GPUParticles3D" parent="." unique_id=2134701524]
+material_override = ExtResource("3_unshaded")
+cast_shadow = 0
+emitting = false
+amount = 30
+lifetime = 0.44
+randomness = 0.5
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_fire")
+draw_pass_1 = ExtResource("4_sphere")
+
+[node name="Embers" type="GPUParticles3D" parent="." unique_id=674339419]
+material_override = ExtResource("3_unshaded")
+cast_shadow = 0
+emitting = false
+amount = 14
+lifetime = 0.75
+randomness = 0.65
+visibility_aabb = AABB(-15, -4, -15, 30, 9, 30)
+process_material = SubResource("ParticleProcessMaterial_embers")
+draw_pass_1 = ExtResource("4_sphere")
