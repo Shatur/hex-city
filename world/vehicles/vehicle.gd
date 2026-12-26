@@ -164,7 +164,7 @@ func drive(throttle: float, turn: float, delta: float) -> void:
 	_steer = move_toward(_steer, turn, STEER_SPEED * delta)
 	steering = -_steer * max_steer_angle * (1.0 - speed_ratio * HIGH_SPEED_STEER_CUT)
 
-	# Brake before reversing, or passivly decelerate when there's no throttle.
+	# Brake before reversing, or passively decelerate when there's no throttle.
 	const REVERSE_THRESHOLD := 0.6
 	var stopping := speed * throttle < -REVERSE_THRESHOLD
 	if stopping or is_zero_approx(throttle):
