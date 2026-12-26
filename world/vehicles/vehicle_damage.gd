@@ -6,6 +6,7 @@ extends RefCounted
 ##
 ## Both vectors are vehicle-local. The velocity change is in m/s above the impact threshold.
 signal impacted(hit: Vector3, velocity_change: Vector3)
+signal level_changed(value: float)
 signal repaired
 
 # Clockwise from the front left, with the vehicle facing +Z.
@@ -20,6 +21,14 @@ const ANCHORS: Array[Vector2] = [
 	Vector2(-1, 0),
 ]
 const MAX_DENT := 0.55
+
+## Overall damage from 0 to 1.
+var level: float:
+	set(value):
+		value = clampf(value, 0.0, 1.0)
+		if level != value:
+			level = value
+			level_changed.emit(level)
 
 ## Deformation offsets per [constant ANCHORS] in meters.
 var dents: PackedVector2Array
@@ -63,6 +72,8 @@ func apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 	if bounds.has_volume():
 		_apply_dents(hit, velocity_change)
 
+	const FULL_DAMAGE := 80.0 # Cumulative velocity change above the impact threshold in m/s.
+	level += velocity_change.length() / FULL_DAMAGE
 	impacted.emit(hit, velocity_change)
 
 
@@ -81,6 +92,7 @@ func _apply_dents(hit: Vector3, velocity_change: Vector3) -> void:
 
 func repair() -> void:
 	dents.fill(Vector2.ZERO)
+	level = 0.0
 	repaired.emit()
 
 
