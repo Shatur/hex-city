@@ -1,15 +1,9 @@
 [gd_scene format=3 uid="uid://bncoc18qk5rr8"]
 
 [ext_resource type="Script" uid="uid://b1piu734v4jgq" path="res://world/vehicles/engine_damage_vfx.gd" id="1_urtog"]
-[ext_resource type="Shader" uid="uid://bqbpwfwo1veyp" path="res://world/vehicles/engine_plume.gdshader" id="2_plume"]
-
-[sub_resource type="Gradient" id="Gradient_heat"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.07, 0.15, 0.26, 0.37, 0.46, 0.62, 0.81)
-colors = PackedColorArray(1, 0.91, 0.38, 1, 1, 0.678, 0.2, 1, 0.969, 0.459, 0.129, 1, 0.749, 0.29, 0.18, 1, 0.639, 0.149, 0.2, 1, 0.451, 0.239, 0.22, 1, 0.239, 0.149, 0.188, 1, 0.09, 0.078, 0.149, 1)
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_heat"]
-gradient = SubResource("Gradient_heat")
+[ext_resource type="Shader" uid="uid://bqbpwfwo1veyp" path="res://world/vfx/puff.gdshader" id="2_puff"]
+[ext_resource type="Material" uid="uid://crk8woo8ddxo" path="res://world/vfx/heavy_smoke.tres" id="3_heavy"]
+[ext_resource type="Material" uid="uid://14pv5j11ufb0" path="res://world/vfx/spark.tres" id="4_spark"]
 
 [sub_resource type="Gradient" id="Gradient_light"]
 interpolation_mode = 1
@@ -20,8 +14,11 @@ colors = PackedColorArray(0.49, 0.47, 0.56, 1, 0.58, 0.56, 0.65, 1, 0.67, 0.65, 
 gradient = SubResource("Gradient_light")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_light"]
-shader = ExtResource("2_plume")
+render_priority = 0
+shader = ExtResource("2_puff")
 shader_parameter/palette = SubResource("GradientTexture1D_light")
+shader_parameter/palette_offset = -0.22
+shader_parameter/emission_cutoff = 0.0
 
 [sub_resource type="Curve" id="Curve_puff"]
 _data = [Vector2(0, 0.5), 0.0, 1.93, 0, 0, Vector2(0.55, 1), 0.0, 0.0, 0, 0, Vector2(0.68, 0.95), -1.0, -1.0, 0, 0, Vector2(1, 0), -2.7, 0.0, 0, 0]
@@ -50,25 +47,6 @@ anim_offset_max = 1.0
 
 [sub_resource type="QuadMesh" id="QuadMesh_plume"]
 
-
-[sub_resource type="Gradient" id="Gradient_heavy"]
-interpolation_mode = 1
-offsets = PackedFloat32Array(0, 0.28, 0.46, 0.63)
-colors = PackedColorArray(0.09, 0.078, 0.149, 1, 0.17, 0.15, 0.23, 1, 0.26, 0.23, 0.32, 1, 0.38, 0.34, 0.44, 1)
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_heavy"]
-gradient = SubResource("Gradient_heavy")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_heavy"]
-shader = ExtResource("2_plume")
-shader_parameter/palette = SubResource("GradientTexture1D_heavy")
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_burning_smoke"]
-shader = ExtResource("2_plume")
-shader_parameter/palette = SubResource("GradientTexture1D_heat")
-shader_parameter/palette_offset = -0.12
-shader_parameter/emission_cutoff = 0.46
-
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_heavy"]
 lifetime_randomness = 0.16
 emission_shape = 1
@@ -87,9 +65,24 @@ scale_max = 1.55
 scale_curve = SubResource("CurveTexture_puff")
 anim_offset_max = 1.0
 
+[sub_resource type="Gradient" id="Gradient_heat"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.07, 0.15, 0.26, 0.37, 0.46, 0.62, 0.81)
+colors = PackedColorArray(1, 0.91, 0.38, 1, 1, 0.678, 0.2, 1, 0.969, 0.459, 0.129, 1, 0.749, 0.29, 0.18, 1, 0.639, 0.149, 0.2, 1, 0.451, 0.239, 0.22, 1, 0.239, 0.149, 0.188, 1, 0.09, 0.078, 0.149, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_heat"]
+gradient = SubResource("Gradient_heat")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_burning_smoke"]
+render_priority = 0
+shader = ExtResource("2_puff")
+shader_parameter/palette = SubResource("GradientTexture1D_heat")
+shader_parameter/palette_offset = -0.12
+shader_parameter/emission_cutoff = 0.46
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_fire"]
 render_priority = 1
-shader = ExtResource("2_plume")
+shader = ExtResource("2_puff")
 shader_parameter/palette = SubResource("GradientTexture1D_heat")
 shader_parameter/palette_offset = -0.33
 shader_parameter/emission_cutoff = 0.46
@@ -119,14 +112,6 @@ scale_3d_min = Vector3(0.69, 0.94, 0.69)
 scale_3d_max = Vector3(1.05, 1.46, 1.05)
 scale_curve = SubResource("CurveTexture_flame")
 anim_offset_max = 1.0
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_embers"]
-render_priority = 2
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-billboard_mode = 3
-billboard_keep_scale = true
 
 [sub_resource type="Curve" id="Curve_embers"]
 _data = [Vector2(0, 0.5), 0.0, 1.7, 0, 0, Vector2(0.62, 1), 0.0, 0.0, 0, 0, Vector2(0.82, 0.93), -0.8, -0.8, 0, 0, Vector2(1, 0), -6.0, 0.0, 0, 0]
@@ -166,7 +151,7 @@ process_material = SubResource("ParticleProcessMaterial_light")
 draw_pass_1 = SubResource("QuadMesh_plume")
 
 [node name="HeavySmoke" type="GPUParticles3D" parent="." unique_id=1197941169]
-material_override = SubResource("ShaderMaterial_heavy")
+material_override = ExtResource("3_heavy")
 cast_shadow = 0
 emitting = false
 amount = 25
@@ -177,7 +162,7 @@ draw_order = 2
 process_material = SubResource("ParticleProcessMaterial_heavy")
 draw_pass_1 = SubResource("QuadMesh_plume")
 
-[node name="FireSmoke" type="GPUParticles3D" parent="."]
+[node name="FireSmoke" type="GPUParticles3D" parent="." unique_id=1073531713]
 material_override = SubResource("ShaderMaterial_burning_smoke")
 cast_shadow = 0
 emitting = false
@@ -202,7 +187,7 @@ process_material = SubResource("ParticleProcessMaterial_fire")
 draw_pass_1 = SubResource("QuadMesh_plume")
 
 [node name="Embers" type="GPUParticles3D" parent="." unique_id=674339419]
-material_override = SubResource("StandardMaterial3D_embers")
+material_override = ExtResource("4_spark")
 cast_shadow = 0
 emitting = false
 amount = 14
