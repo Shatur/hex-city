@@ -111,6 +111,11 @@ func swing(spin: Vector3) -> void:
 	angular_velocity += spin
 
 
+func set_burnt() -> void:
+	for visual: MeshInstance3D in find_children("", "MeshInstance3D", false, false):
+		visual.set_instance_shader_parameter("burnt", true)
+
+
 ## Kicks the fragment away from the vehicle, preserving its current motion.
 func detach() -> void:
 	max_contacts_reported = 0

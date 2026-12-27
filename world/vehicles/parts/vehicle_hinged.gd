@@ -65,6 +65,15 @@ func _detach() -> void:
 	_fragment = null
 
 
+func _on_destroyed() -> void:
+	if not _fragment:
+		super()
+		return
+
+	_fragment.set_burnt()
+	_detach()
+
+
 func _repair() -> void:
 	super()
 	if _fragment:

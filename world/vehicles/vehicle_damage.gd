@@ -8,6 +8,7 @@ extends RefCounted
 signal impacted(hit: Vector3, velocity_change: Vector3)
 signal level_changed(value: float)
 signal repaired
+signal destroyed
 
 # Clockwise from the front left, with the vehicle facing +Z.
 const ANCHORS: Array[Vector2] = [
@@ -21,13 +22,21 @@ const ANCHORS: Array[Vector2] = [
 	Vector2(-1, 0),
 ]
 const MAX_DENT := 0.55
+const DESTRUCTION_DELAY := 5.0
 
 ## Overall damage from 0 to 1.
+##
+## After [constant DESTRUCTION_DELAY] seconds at full damage the
+## vehicle becomes destroyed and can no longer be repaired.
 var level: float:
 	set(value):
+		if is_destroyed():
+			return
+
 		value = clampf(value, 0.0, 1.0)
 		if level != value:
 			level = value
+			_check_destruction()
 			level_changed.emit(level)
 
 ## Deformation offsets per [constant ANCHORS] in meters.
@@ -39,9 +48,32 @@ var bounds: AABB
 var front_arch := WheelArch.new()
 var rear_arch := WheelArch.new()
 
+var _destroyed: bool
+var _destruction_timer: SceneTreeTimer
+
 
 func _init() -> void:
 	dents.resize(ANCHORS.size())
+
+
+func is_destroyed() -> bool:
+	return _destroyed
+
+
+func _check_destruction() -> void:
+	if level == 1.0:
+		var tree := Engine.get_main_loop() as SceneTree
+		_destruction_timer = tree.create_timer(DESTRUCTION_DELAY, false, true)
+		_destruction_timer.timeout.connect(_destroy)
+	elif _destruction_timer:
+		_destruction_timer.timeout.disconnect(_destroy)
+		_destruction_timer = null
+
+
+func _destroy() -> void:
+	_destruction_timer = null
+	_destroyed = true
+	destroyed.emit()
 
 
 ## Expands the deformation bounds to include the hull.
@@ -91,6 +123,9 @@ func _apply_dents(hit: Vector3, velocity_change: Vector3) -> void:
 
 
 func repair() -> void:
+	if is_destroyed():
+		return
+
 	dents.fill(Vector2.ZERO)
 	level = 0.0
 	repaired.emit()

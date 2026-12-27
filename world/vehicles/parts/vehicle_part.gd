@@ -38,9 +38,10 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 
-	# Children connect first in _ready(), so they process impacts first.
-	# Otherwise, a parent hidden by the impact would cause its children to skip it.
+	# Children connect first so they handle damage before a parent hides them
+	# or copies them into a fragment.
 	_vehicle.damage.impacted.connect(_apply_impact)
+	_vehicle.damage.destroyed.connect(_on_destroyed)
 	_vehicle.damage.repaired.connect(_repair)
 	_vehicle.ready.connect(_setup_deformation, CONNECT_ONE_SHOT)
 
@@ -100,6 +101,10 @@ func _apply_impact(_hit: Vector3, _velocity_change: Vector3) -> void:
 	var dents := _vehicle.damage.dents
 	for i in dents.size():
 		set_instance_shader_parameter(DENT_PARAMS[i], dents[i] * deformation_weight)
+
+
+func _on_destroyed() -> void:
+	set_instance_shader_parameter("burnt", true)
 
 
 func _repair() -> void:

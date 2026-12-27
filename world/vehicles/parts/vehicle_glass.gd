@@ -50,6 +50,15 @@ func _crack() -> void:
 	set_instance_shader_parameter("crack_seed", randf() * TAU)
 
 
+func _on_destroyed() -> void:
+	if not is_visible_in_tree():
+		return
+
+	var center := _vehicle.to_global(_vehicle.damage.bounds.get_center())
+	var pane_center := to_global(get_aabb().get_center())
+	_shatter(center.direction_to(pane_center) * 4.5)
+
+
 func _shatter(kick: Vector3) -> void:
 	hide()
 

@@ -11,7 +11,7 @@ var query_params: PhysicsShapeQueryParameters3D:
 		return query_params
 
 
-## Returns the closest vehicle whose body overlaps this shape, or null if there is none.
+## Returns the closest drivable vehicle overlapping this shape, or null if there is none.
 func find_nearest_vehicle() -> Vehicle:
 	var params := query_params
 	params.transform = global_transform
@@ -20,7 +20,7 @@ func find_nearest_vehicle() -> Vehicle:
 	var nearest_distance := INF
 	for result in get_world_3d().direct_space_state.intersect_shape(params):
 		var vehicle := result.collider as Vehicle
-		if not vehicle:
+		if not vehicle or vehicle.damage.is_destroyed():
 			continue
 
 		var distance := global_position.distance_squared_to(vehicle.global_position)

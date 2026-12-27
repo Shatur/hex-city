@@ -13,6 +13,7 @@ func _ready() -> void:
 		return
 
 	vehicle.damage.level_changed.connect(_update_effects)
+	vehicle.damage.destroyed.connect(_smolder)
 	_update_effects(vehicle.damage.level)
 
 
@@ -25,6 +26,17 @@ func _update_effects(level: float) -> void:
 	_fire_smoke.emitting = burning
 	_fire.emitting = burning
 	_embers.emitting = burning
+
+
+func _smolder() -> void:
+	_fire_smoke.emitting = false
+	_fire.emitting = false
+	_embers.emitting = false
+	_set_emission(_heavy_smoke, 0.4)
+
+	const SMOKE_DURATION := 5.0
+	await get_tree().create_timer(SMOKE_DURATION, false).timeout
+	_heavy_smoke.emitting = false
 
 
 func _set_emission(emitter: GPUParticles3D, ratio: float) -> void:

@@ -81,6 +81,7 @@ func _ready() -> void:
 		return
 
 	_setup_wheels()
+	damage.destroyed.connect(_explode)
 
 
 func _physics_process(delta: float) -> void:
@@ -141,7 +142,24 @@ func _setup_wheels() -> void:
 			mesh.position = Vector3.ZERO
 
 
+func _explode() -> void:
+	set_driven(false)
+
+	const EXPLOSION := preload("res://world/vfx/explosion.tscn")
+	var explosion: Node3D = EXPLOSION.instantiate()
+	explosion.top_level = true
+	explosion.position = to_global(damage.bounds.get_center())
+	add_sibling(explosion)
+
+	const UPWARD_SPEED := 3.5
+	apply_central_impulse(Vector3.UP * mass * UPWARD_SPEED)
+	apply_torque_impulse(global_basis * Vector3(1.2, 0.0, 1.6) * mass)
+
+
 func set_driven(enabled: bool) -> void:
+	if enabled and damage.is_destroyed():
+		return
+
 	set_physics_process(enabled)
 	if enabled:
 		return
@@ -155,6 +173,9 @@ func set_driven(enabled: bool) -> void:
 
 
 func drive(throttle: float, turn: float, delta: float) -> void:
+	if damage.is_destroyed():
+		return
+
 	var speed := linear_velocity.dot(global_basis.z)
 	var abs_speed := absf(speed)
 	var speed_ratio := clampf(abs_speed / top_speed, 0.0, 1.0)

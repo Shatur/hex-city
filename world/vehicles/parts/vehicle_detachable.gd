@@ -19,6 +19,14 @@ func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 		_replace_with_fragment().detach()
 
 
+func _on_destroyed() -> void:
+	if not is_visible_in_tree():
+		return
+
+	super()
+	_replace_with_fragment().detach()
+
+
 func _get_impact_damage(hit: Vector3, velocity_change: Vector3) -> float:
 	# A hit at either end of a wide bumper should count as a direct hit.
 	var local_hit := to_local(_vehicle.to_global(hit))
