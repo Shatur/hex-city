@@ -2,6 +2,7 @@ extends Node3D
 
 @onready var _light_smoke: GPUParticles3D = $LightSmoke
 @onready var _heavy_smoke: GPUParticles3D = $HeavySmoke
+@onready var _fire_smoke: GPUParticles3D = $FireSmoke
 @onready var _fire: GPUParticles3D = $Fire
 @onready var _embers: GPUParticles3D = $Embers
 
@@ -18,10 +19,10 @@ func _ready() -> void:
 func _update_effects(level: float) -> void:
 	var intensity := smoothstep(0.3, 0.6, level)
 	var heavy := smoothstep(0.6, 0.8, level)
-	_set_emission(_light_smoke, intensity * (1.0 - heavy))
-	_set_emission(_heavy_smoke, heavy)
-
 	var burning := is_equal_approx(level, 1.0)
+	_set_emission(_light_smoke, intensity * (1.0 - heavy))
+	_set_emission(_heavy_smoke, 0.0 if burning else heavy)
+	_fire_smoke.emitting = burning
 	_fire.emitting = burning
 	_embers.emitting = burning
 
