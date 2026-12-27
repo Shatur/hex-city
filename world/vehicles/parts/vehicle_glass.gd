@@ -38,7 +38,7 @@ func _apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
 	var was_intact := _damage == 0.0
 	_damage = minf(1.0, _damage + shock / (4.5 if side else 6.5))
 	if _damage == 1.0:
-		_shatter(bounds, outward * minf(shock * 0.18, 3.0))
+		_shatter(_vehicle.global_basis * outward * minf(shock * 0.18, 3.0))
 	elif was_intact:
 		_crack()
 
@@ -50,21 +50,13 @@ func _crack() -> void:
 	set_instance_shader_parameter("crack_seed", randf() * TAU)
 
 
-func _shatter(bounds: AABB, velocity: Vector3) -> void:
+func _shatter(kick: Vector3) -> void:
 	hide()
 
-	const SHATTER := preload("res://world/vehicles/parts/glass_shatter.tscn")
-	var shatter: GPUParticles3D = SHATTER.instantiate()
-	shatter.transform = _vehicle.global_transform.translated_local(bounds.get_center())
-
-	var particles := shatter.process_material as ParticleProcessMaterial
-	particles.emission_box_extents = bounds.size * 0.5
-	var drift := _vehicle.linear_velocity * 0.25 + Vector3.UP * 2.5
-	particles.direction = (velocity + _vehicle.global_basis.inverse() * drift).normalized()
-
+	const SHATTER := preload("res://world/vfx/glass_shatter.tscn")
+	var shatter: GlassShatter = SHATTER.instantiate()
+	shatter.setup(self, _vehicle.linear_velocity, kick)
 	_vehicle.add_child(shatter)
-	shatter.finished.connect(shatter.queue_free)
-	shatter.emitting = true
 
 
 func _repair() -> void:
