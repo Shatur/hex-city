@@ -6,6 +6,9 @@ extends RigidBody3D
 signal impacted(strength: float)
 
 var _vehicle: Vehicle
+var _hull := ConvexPolygonShape3D.new()
+var _glass_panes: Array[MeshInstance3D]
+var _solid_point_count: int
 
 
 func _init(part: VehiclePart, vehicle: Vehicle) -> void:
@@ -16,16 +19,24 @@ func _init(part: VehiclePart, vehicle: Vehicle) -> void:
 	add_collision_exception_with(_vehicle)
 
 	var points: PackedVector3Array
+	var glass_points: PackedVector3Array
 	_add_part(part, _vehicle.damage, points)
 	for child: VehiclePart in part.find_children("", "VehiclePart", true, false):
-		if child.is_visible_in_tree():
+		if not child.is_visible_in_tree():
+			continue
+
+		if child is VehicleGlass:
+			_glass_panes.append(_add_part(child, _vehicle.damage, glass_points))
+		else:
 			_add_part(child, _vehicle.damage, points)
 
-	var hull := ConvexPolygonShape3D.new()
-	hull.points = points
+	# Keep glass last to easily remove on shatter.
+	_solid_point_count = points.size()
+	points.append_array(glass_points)
+	_hull.points = points
 
 	var collider := CollisionShape3D.new()
-	collider.shape = hull
+	collider.shape = _hull
 	add_child(collider)
 
 
@@ -49,7 +60,11 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		impacted.emit(strength - Vehicle.MIN_IMPACT)
 
 
-func _add_part(part: VehiclePart, damage: VehicleDamage, points: PackedVector3Array) -> void:
+func _add_part(
+	part: VehiclePart,
+	damage: VehicleDamage,
+	points: PackedVector3Array,
+) -> MeshInstance3D:
 	var visual := MeshInstance3D.new()
 	visual.name = part.name
 	visual.transform = transform.affine_inverse() * part.global_transform
@@ -70,6 +85,8 @@ func _add_part(part: VehiclePart, damage: VehicleDamage, points: PackedVector3Ar
 		if part.deformation_weight > 0.0 and damage.bounds.has_volume():
 			_deform_vertices(vertices, part, damage)
 		points.append_array(visual.transform * vertices)
+
+	return visual
 
 
 static func _deform_vertices(
@@ -97,6 +114,7 @@ func swing(spin: Vector3) -> void:
 ## Kicks the fragment away from the vehicle, preserving its current motion.
 func detach() -> void:
 	max_contacts_reported = 0
+	_shatter_glass()
 
 	var vehicle_center := _vehicle.to_global(_vehicle.damage.bounds.get_center())
 	var outward := vehicle_center.direction_to(_get_center_of_mass())
@@ -110,6 +128,22 @@ func detach() -> void:
 	const LIFETIME := 10.0
 	get_tree().create_timer(LIFETIME, false).timeout.connect(queue_free)
 	_vehicle = null
+
+
+func _shatter_glass() -> void:
+	if _glass_panes.is_empty():
+		return
+
+	const SHATTER := preload("res://world/vfx/glass_shatter.tscn")
+	for pane in _glass_panes:
+		var center := pane.to_global(pane.get_aabb().get_center())
+		var shatter: GlassShatter = SHATTER.instantiate()
+		shatter.setup(pane, get_velocity_at_position(center))
+		_vehicle.add_child(shatter)
+		pane.free()
+
+	_glass_panes.clear()
+	_hull.points = _hull.points.slice(0, _solid_point_count)
 
 
 func _get_center_of_mass() -> Vector3:
