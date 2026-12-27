@@ -15,7 +15,6 @@ func _init(part: VehiclePart, vehicle: Vehicle) -> void:
 	_vehicle = vehicle
 	top_level = true
 	transform = part.global_transform
-	collision_layer = 0 # Keep debris out of wheel raycasts.
 	add_collision_exception_with(_vehicle)
 
 	var points: PackedVector3Array
