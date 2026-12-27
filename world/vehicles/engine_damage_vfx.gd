@@ -19,7 +19,7 @@ func _ready() -> void:
 func _update_effects(level: float) -> void:
 	var intensity := smoothstep(0.3, 0.6, level)
 	var heavy := smoothstep(0.6, 0.8, level)
-	var burning := is_equal_approx(level, 1.0)
+	var burning := level == 1.0
 	_set_emission(_light_smoke, intensity * (1.0 - heavy))
 	_set_emission(_heavy_smoke, 0.0 if burning else heavy)
 	_fire_smoke.emitting = burning
