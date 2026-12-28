@@ -3,7 +3,7 @@ render_mode cull_disabled;
 
 #include "deformation.gdshaderinc"
 
-uniform vec4 glass_color : source_color = vec4(0.05, 0.065, 0.09, 0.61);
+uniform vec4 glass_color : source_color = vec4(0.05, 0.07, 0.09, 0.6);
 
 instance uniform float crack_seed = -1.0; // Negative while intact.
 instance uniform vec3 pane_center;
