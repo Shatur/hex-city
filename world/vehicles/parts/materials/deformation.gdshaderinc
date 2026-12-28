@@ -76,6 +76,9 @@ vec3 deform_vertex(vec3 vertex) {
 
 // Reconstruct the normal to make it follow the deformed surface.
 vec3 panel_normal(vec3 position, vec3 original) {
+	if (hull_size.x == 0.0)
+		return original;
+
 	vec3 n = normalize(cross(dFdx(position), dFdy(position)));
 	return dot(n, original) < 0.0 ? -n : n;
 }
