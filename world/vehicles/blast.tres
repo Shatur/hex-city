@@ -4,7 +4,8 @@
 
 [resource]
 script = ExtResource("1_ad2ls")
-radius = 7.0
+radius = 9.0
 speed = 4.0
-lift = 1.5
 spin = 1.5
+lift = 1.5
+damage = 1.75

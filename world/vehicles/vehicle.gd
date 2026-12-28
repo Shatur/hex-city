@@ -140,6 +140,10 @@ func _setup_wheels() -> void:
 			mesh.position = Vector3.ZERO
 
 
+func apply_blast_damage(origin: Vector3, amount: float) -> void:
+	damage.apply_blast(to_local(origin), amount)
+
+
 func _explode() -> void:
 	set_driven(false)
 

@@ -101,11 +101,26 @@ func register_wheel(z: float, radius: float) -> void:
 
 
 func apply_impact(hit: Vector3, velocity_change: Vector3) -> void:
+	const FULL_DAMAGE := 80.0 # Cumulative velocity change above the impact threshold in m/s.
+	_apply_damage(hit, velocity_change, velocity_change.length() / FULL_DAMAGE)
+
+
+func apply_blast(origin: Vector3, amount: float) -> void:
+	if is_destroyed():
+		return
+
+	# Blasts cause less local deform than collisions for the same overall damage.
+	const IMPACT_SPEED := 9.0
+	var hit := origin.clamp(bounds.position, bounds.end)
+	var direction := origin.direction_to(bounds.get_center())
+	_apply_damage(hit, direction * IMPACT_SPEED * amount, amount)
+
+
+func _apply_damage(hit: Vector3, velocity_change: Vector3, amount: float) -> void:
 	if bounds.has_volume():
 		_apply_dents(hit, velocity_change)
 
-	const FULL_DAMAGE := 80.0 # Cumulative velocity change above the impact threshold in m/s.
-	level += velocity_change.length() / FULL_DAMAGE
+	level += amount
 	impacted.emit(hit, velocity_change)
 
 

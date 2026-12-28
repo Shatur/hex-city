@@ -15,10 +15,16 @@ extends Resource
 ## Tilts the push upward without changing its strength.
 @export_range(0.0, 10.0, 0.1, "or_greater", "suffix:m") var lift: float
 
+## Damage at the center of the blast. A value of 1 sets an intact vehicle on fire.
+@export_range(0.0, 2.0, 0.05, "or_greater") var damage: float
+
 var _query: PhysicsShapeQueryParameters3D
 
 
 ## Simulates a blast at the given point.
+##
+## Bodies can implement [code]apply_blast_damage(origin: Vector3, amount: float)[/code]
+## to receive damage.
 func apply_impulse(world: World3D, origin: Vector3) -> void:
 	if not _query:
 		var sphere := SphereShape3D.new()
@@ -50,3 +56,6 @@ func apply_impulse(world: World3D, origin: Vector3) -> void:
 			var response := (state.inverse_inertia_tensor * axis).length()
 			if response > 0.0:
 				body.apply_torque_impulse(axis * (spin * falloff / response))
+
+		if damage > 0.0 and body.has_method("apply_blast_damage"):
+			body.apply_blast_damage(origin, damage * falloff)
