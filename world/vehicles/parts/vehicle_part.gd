@@ -108,5 +108,8 @@ func _on_destroyed() -> void:
 
 
 func _repair() -> void:
+	if deformation_weight == 0.0:
+		return
+
 	for param in DENT_PARAMS:
 		set_instance_shader_parameter(param, null)
