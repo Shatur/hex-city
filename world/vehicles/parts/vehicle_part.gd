@@ -46,6 +46,12 @@ func _ready() -> void:
 	_vehicle.ready.connect(_setup_deformation, CONNECT_ONE_SHOT)
 
 
+func _validate_property(property: Dictionary) -> void:
+	if property.name == "material_override":
+		property.usage |= PROPERTY_USAGE_READ_ONLY
+		property.usage &= ~PROPERTY_USAGE_STORAGE
+
+
 func _find_vehicle() -> Vehicle:
 	var ancestor := get_parent()
 	while ancestor:
@@ -58,12 +64,6 @@ func _find_vehicle() -> Vehicle:
 
 func _get_material() -> Material:
 	return preload("res://world/vehicles/parts/materials/part.tres")
-
-
-func _validate_property(property: Dictionary) -> void:
-	if property.name == "material_override":
-		property.usage |= PROPERTY_USAGE_READ_ONLY
-		property.usage &= ~PROPERTY_USAGE_STORAGE
 
 
 func _setup_deformation() -> void:
