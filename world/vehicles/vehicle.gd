@@ -8,7 +8,7 @@ const MIN_IMPACT := 2.5 # m/s
 
 ## Maximum forward speed.
 ##
-## Engine force gradually decreases as this speed is approached.
+## Engine force gradually decreases as the vehicle approaches this speed.
 @export_range(1.0, 50.0, 0.5, "suffix:m/s") var top_speed := 30.0
 
 ## Acceleration at full throttle, before engine force is reduced.
@@ -19,7 +19,7 @@ const MIN_IMPACT := 2.5 # m/s
 ## Engine force gradually decreases as this speed is approached.
 @export_range(1.0, 20.0, 0.5, "suffix:m/s") var reverse_speed := 10.0
 
-## Braking deceleration while braking.
+## Deceleration while braking.
 @export_range(1.0, 30.0, 0.1, "suffix:m/s²") var braking_deceleration := 30.0
 
 ## Maximum steering angle.
@@ -133,11 +133,9 @@ func _setup_wheels() -> void:
 		if wheel.position.z < 0.0:
 			_rear_wheels.append(wheel)
 
-		# Godot uses the wheel's initial position as the suspension attachment point.
-		# During simulation, it moves and rotates the entire node, so the mesh needs
-		# to be centered at its parent's origin to avoid eccentric rotation.
-		# We keep the offset in models so the wheels stay in their proper positions
-		# in model previews.
+		# Godot uses the wheel's initial position as the suspension attachment point
+		# and rotates the entire node during simulation. Center the mesh to prevent
+		# wobbling, keeping its original offset only for model previews.
 		for mesh: MeshInstance3D in wheel.find_children("", "MeshInstance3D", false, false):
 			mesh.position = Vector3.ZERO
 

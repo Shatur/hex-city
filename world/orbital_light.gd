@@ -6,7 +6,7 @@ extends DirectionalLight3D
 
 ## Horizontal direction toward the sun at noon.
 ##
-## Measured from world +Z toward +X.
+## Measured from +Z toward +X.
 ## Exclude +-90 because sunrise would be parallel to the shadow map's up vector.
 @export_range(-89.0, 89.0, 0.01, "radians_as_degrees") var noon_azimuth := deg_to_rad(38.280965):
 	set(value):

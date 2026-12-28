@@ -8,7 +8,7 @@ extends VehicleDetachable
 ## Should be lower than [member VehicleDetachable.detach_threshold].
 @export_range(0.1, 30.0, 0.1, "or_greater", "suffix:m/s") var release_threshold := 5.0
 
-## Local axis of rotation through the mesh origin.
+## Which mesh axis the part swings around.
 @export var hinge_axis: Vector3.Axis = Vector3.AXIS_X
 
 ## How far the part can swing from its closed position.
@@ -79,4 +79,4 @@ func _repair() -> void:
 	if _fragment:
 		_fragment.queue_free()
 		_fragment = null
-		_hinge = null # Freed with the fragment since it's a child.
+		_hinge = null # Freed with the fragment.

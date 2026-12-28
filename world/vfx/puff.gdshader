@@ -35,8 +35,8 @@ void vertex() {
 
 	age = elapsed_fraction / lifetime_multiplier;
 
-	// In the material anim_offset_max = 1 gives each particle a random starting frame.
-	// But we use it as an RNG to vary colors (the animation speed is set to 0 anyway).
+	// With animation disabled, anim_offset_max = 1 in the emitter gives us a random
+	// value per particle to vary its color.
 	const float MAX_AGE_OFFSET = 0.15;
 	age += (current_frame * 2.0 - 1.0) * MAX_AGE_OFFSET;
 

@@ -1,7 +1,7 @@
 @tool
 class_name PixelViewDock
 extends EditorDock
-## A preview for the editor to show the 3D world will look in the game.
+## An editor preview of how the 3D world looks in-game.
 
 @export var focus_group: ButtonGroup
 

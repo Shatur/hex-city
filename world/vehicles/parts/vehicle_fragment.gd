@@ -29,7 +29,7 @@ func _init(part: VehiclePart, vehicle: Vehicle) -> void:
 		else:
 			_add_part(child, _vehicle.damage, points)
 
-	# Keep glass last to easily remove on shatter.
+	# Keep glass points last so they're easy to remove on shatter.
 	_solid_point_count = points.size()
 	points.append_array(glass_points)
 	_hull.points = points

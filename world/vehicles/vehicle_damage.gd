@@ -1,8 +1,8 @@
 class_name VehicleDamage
 extends RefCounted
-## Accumulated collision damage.
+## Accumulated vehicle damage.
 
-## Emitted after updating dents, even if the vehicle has no hull.
+## Emitted after each impact.
 ##
 ## Both vectors are vehicle-local. The velocity change is in m/s above the impact threshold.
 signal impacted(hit: Vector3, velocity_change: Vector3)
@@ -26,8 +26,8 @@ const DESTRUCTION_DELAY := 5.0
 
 ## Overall damage from 0 to 1.
 ##
-## After [constant DESTRUCTION_DELAY] seconds at full damage the
-## vehicle becomes destroyed and can no longer be repaired.
+## After [constant DESTRUCTION_DELAY] seconds at full damage,
+## the vehicle is destroyed and can no longer be repaired.
 var level: float:
 	set(value):
 		if is_destroyed():
