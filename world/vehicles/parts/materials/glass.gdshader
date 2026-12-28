@@ -90,8 +90,7 @@ void fragment() {
 		crack_strength = fractures(pane_position);
 
 	NORMAL = panel_normal(VERTEX, NORMAL);
-	ALBEDO = glass_color.rgb;
+	ALBEDO = mix(glass_color.rgb, vec3(1.0), crack_strength);
 	ALPHA = mix(glass_color.a, 0.95, crack_strength);
 	ROUGHNESS = 0.32;
-	EMISSION = vec3(0.94, 0.97, 1.0) * crack_strength;
 }
