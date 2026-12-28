@@ -1,5 +1,5 @@
 @tool
-class_name VehicleGlass
+class_name GlassPart
 extends VehiclePart
 
 var _damage: float

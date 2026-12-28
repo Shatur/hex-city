@@ -1,5 +1,5 @@
 @tool
-class_name VehicleDetachable
+class_name DetachablePart
 extends VehiclePart
 ## A part that can break off.
 

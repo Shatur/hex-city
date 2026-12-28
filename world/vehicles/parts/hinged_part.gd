@@ -1,11 +1,11 @@
 @tool
-class_name VehicleHinged
-extends VehicleDetachable
+class_name HingedPart
+extends DetachablePart
 ## A part that can swing around its mesh origin before breaking off.
 
 ## Accumulated velocity change needed to release the latch.
 ##
-## Should be lower than [member VehicleDetachable.detach_threshold].
+## Should be lower than [member DetachablePart.detach_threshold].
 @export_range(0.1, 30.0, 0.1, "or_greater", "suffix:m/s") var release_threshold := 5.0
 
 ## Which mesh axis the part swings around.

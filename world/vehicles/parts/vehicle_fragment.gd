@@ -24,7 +24,7 @@ func _init(part: VehiclePart, vehicle: Vehicle) -> void:
 		if not child.is_visible_in_tree():
 			continue
 
-		if child is VehicleGlass:
+		if child is GlassPart:
 			_glass_panes.append(_add_part(child, _vehicle.damage, glass_points))
 		else:
 			_add_part(child, _vehicle.damage, points)
