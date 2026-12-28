@@ -45,7 +45,7 @@ vec2 panel_shift(vec2 uv) {
 
 // Should be in sync with VehicleDamage.deform_point().
 vec3 deform_vertex(vec3 vertex) {
-	// Rigid parts and editor previews skip setup, leaving hull_size zero.
+	// Skip logic for rigid parts.
 	if (hull_size.x == 0.0)
 		return vertex;
 
@@ -74,7 +74,7 @@ vec3 deform_vertex(vec3 vertex) {
 	return vertex + vec3(xz_shift.x, lift, xz_shift.y);
 }
 
-// Reconstruct flat normals in view space, preserving the original facing.
+// Reconstruct the normal to make it follow the deformed surface.
 vec3 panel_normal(vec3 position, vec3 original) {
 	vec3 n = normalize(cross(dFdx(position), dFdy(position)));
 	return dot(n, original) < 0.0 ? -n : n;
