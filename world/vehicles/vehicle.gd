@@ -151,9 +151,8 @@ func _explode() -> void:
 	explosion.position = to_global(damage.bounds.get_center())
 	add_sibling(explosion)
 
-	const UPWARD_SPEED := 3.5
-	apply_central_impulse(Vector3.UP * mass * UPWARD_SPEED)
-	apply_torque_impulse(global_basis * Vector3(1.2, 0.0, 1.6) * mass)
+	const BLAST := preload("res://world/vehicles/blast.tres")
+	BLAST.apply_impulse(get_world_3d(), explosion.global_position)
 
 
 func set_driven(enabled: bool) -> void:

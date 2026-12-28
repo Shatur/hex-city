@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="Blast" format=3]
+
+[ext_resource type="Script" uid="uid://bgwyaeji75ca6" path="res://world/blast.gd" id="1_ad2ls"]
+
+[resource]
+script = ExtResource("1_ad2ls")
+radius = 7.0
+speed = 4.0
+lift = 1.5
+spin = 1.5
