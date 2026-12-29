@@ -107,6 +107,13 @@ func _on_destroyed() -> void:
 	set_instance_shader_parameter("burnt", true)
 
 
+func _replace_with_fragment() -> VehicleFragment:
+	var fragment := VehicleFragment.new(self, _vehicle)
+	_vehicle.add_child(fragment)
+	hide()
+	return fragment
+
+
 func _repair() -> void:
 	if deformation_weight == 0.0:
 		return

@@ -1,7 +1,7 @@
 @tool
 class_name DetachablePart
 extends VehiclePart
-## A part that can break off.
+## A part that breaks off after accumulating enough impact damage.
 
 ## Accumulated velocity change needed to detach this part.
 @export_range(0.1, 30.0, 0.1, "or_greater", "suffix:m/s") var detach_threshold := 10.0
@@ -35,13 +35,6 @@ func _get_impact_damage(hit: Vector3, velocity_change: Vector3) -> float:
 	var distance := local_hit.distance_to(closest)
 	var falloff := 1.0 - smoothstep(0.15, 0.85, distance)
 	return velocity_change.length() * falloff
-
-
-func _replace_with_fragment() -> VehicleFragment:
-	var fragment := VehicleFragment.new(self, _vehicle)
-	_vehicle.add_child(fragment)
-	hide()
-	return fragment
 
 
 func _repair() -> void:
