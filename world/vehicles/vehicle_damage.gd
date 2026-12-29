@@ -26,8 +26,7 @@ const DESTRUCTION_DELAY := 5.0
 
 ## Overall damage from 0 to 1.
 ##
-## After [constant DESTRUCTION_DELAY] seconds at full damage,
-## the vehicle is destroyed and can no longer be repaired.
+## The vehicle is destroyed after [constant DESTRUCTION_DELAY] seconds at full damage.
 var level: float:
 	set(value):
 		if is_destroyed():
@@ -138,9 +137,7 @@ func _apply_dents(hit: Vector3, velocity_change: Vector3) -> void:
 
 
 func repair() -> void:
-	if is_destroyed():
-		return
-
+	_destroyed = false
 	dents.fill(Vector2.ZERO)
 	level = 0.0
 	repaired.emit()

@@ -1,5 +1,7 @@
 extends Node3D
 
+var _smolder_timer: SceneTreeTimer
+
 @onready var _light_smoke: GPUParticles3D = $LightSmoke
 @onready var _heavy_smoke: GPUParticles3D = $HeavySmoke
 @onready var _fire_smoke: GPUParticles3D = $FireSmoke
@@ -18,6 +20,10 @@ func _ready() -> void:
 
 
 func _update_effects(level: float) -> void:
+	if _smolder_timer:
+		_smolder_timer.timeout.disconnect(_stop_smoldering)
+		_smolder_timer = null
+
 	var intensity := smoothstep(0.3, 0.6, level)
 	var heavy := smoothstep(0.6, 0.8, level)
 	var burning := level == 1.0
@@ -35,7 +41,12 @@ func _smolder() -> void:
 	_set_emission(_heavy_smoke, 0.4)
 
 	const SMOKE_DURATION := 5.0
-	await get_tree().create_timer(SMOKE_DURATION, false).timeout
+	_smolder_timer = get_tree().create_timer(SMOKE_DURATION, false)
+	_smolder_timer.timeout.connect(_stop_smoldering)
+
+
+func _stop_smoldering() -> void:
+	_smolder_timer = null
 	_heavy_smoke.emitting = false
 
 

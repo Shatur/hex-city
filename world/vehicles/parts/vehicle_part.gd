@@ -115,6 +115,7 @@ func _replace_with_fragment() -> VehicleFragment:
 
 
 func _repair() -> void:
+	set_instance_shader_parameter("burnt", null)
 	if deformation_weight == 0.0:
 		return
 
