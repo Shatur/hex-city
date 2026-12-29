@@ -133,12 +133,6 @@ func _setup_wheels() -> void:
 		if wheel.position.z < 0.0:
 			_rear_wheels.append(wheel)
 
-		# Godot uses the wheel's initial position as the suspension attachment point
-		# and rotates the entire node during simulation. Center the mesh to prevent
-		# wobbling, keeping its original offset only for model previews.
-		for mesh: MeshInstance3D in wheel.find_children("", "MeshInstance3D", false, false):
-			mesh.position = Vector3.ZERO
-
 
 func apply_blast_damage(origin: Vector3, amount: float) -> void:
 	damage.apply_blast(to_local(origin), amount)
